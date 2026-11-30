@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "unit": "dB(A)",
+    "status": "placeholder",
+    "referenceCondition": "Single illustrative level per ADS-B emitter category and per ICAO type code, roughly an approach at one kilometre slant range. Enough to rank traffic in the UI. Not a propagation model.",
+    "disclaimer": "These figures are scaffolding. They are not measurements, certification noise levels, or regulatory Lden / Lnight contours. Replace them before any public noise claim."
+  },
+  "categories": [
+    {
+      "id": "unknown",
+      "openskyCategory": 0,
+      "label": "Unknown",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "No ADS-B emitter category in the state vector."
+    },
+    {
+      "id": "no-category-info",
+      "openskyCategory": 1,
+      "label": "Category unset",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Emitter sent category 1, which carries no size information."
+    },
+    {
+      "id": "light",
+      "openskyCategory": 2,
+      "label": "Light",
+      "referenceDbA": 70,
+      "mapColor": "#7dcea0",
+      "notes": "Under 7,000 kg. Typical business and private pistons or light jets."
+    },
+    {
+      "id": "small",
+      "openskyCategory": 3,
+      "label": "Small",
+      "referenceDbA": 77,
+      "mapColor": "#8eb6ff",
+      "notes": "Roughly 7 to 34 tonnes. Includes many turboprops."
+    },
+    {
+      "id": "large",
+      "openskyCategory": 4,
+      "label": "Large",
+      "referenceDbA": 84,
+      "mapColor": "#e6c35c",
+      "notes": "Roughly 34 to 136 tonnes. Most Brussels narrow-bodies land here."
+    },
+    {
+      "id": "high-vortex",
+      "openskyCategory": 5,
+      "label": "High vortex large",
+      "referenceDbA": 88,
+      "mapColor": "#f0a35a",
+      "notes": "Large aircraft with strong wake, notably the Boeing 757 family."
+    },
+    {
+      "id": "heavy",
+      "openskyCategory": 6,
+      "label": "Heavy",
+      "referenceDbA": 93,
+      "mapColor": "#ff6b4a",
+      "notes": "Above about 136 tonnes. Wide-bodies and the A380 emitter class."
+    },
+    {
+      "id": "high-performance",
+      "openskyCategory": 7,
+      "label": "High performance",
+      "referenceDbA": 80,
+      "mapColor": "#d7b4ff",
+      "notes": "Fast aircraft that do not fit the weight classes above."
+    },
+    {
+      "id": "rotorcraft",
+      "openskyCategory": 8,
+      "label": "Rotorcraft",
+      "referenceDbA": 86,
+      "mapColor": "#ff8a3d",
+      "notes": "Helicopters. Level is a stand-in, not a hover measurement."
+    },
+    {
+      "id": "glider",
+      "openskyCategory": 9,
+      "label": "Glider",
+      "referenceDbA": 55,
+      "mapColor": "#9ad7c2",
+      "notes": "Sailplane."
+    },
+    {
+      "id": "lighter-than-air",
+      "openskyCategory": 10,
+      "label": "Lighter than air",
+      "referenceDbA": 50,
+      "mapColor": "#b7c4d6",
+      "notes": "Airship or balloon."
+    },
+    {
+      "id": "parachutist",
+      "openskyCategory": 11,
+      "label": "Parachutist",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Not an aircraft noise source in this table."
+    },
+    {
+      "id": "ultralight",
+      "openskyCategory": 12,
+      "label": "Ultralight",
+      "referenceDbA": 64,
+      "mapColor": "#7dcea0",
+      "notes": "Ultralight / microlight."
+    },
+    {
+      "id": "reserved",
+      "openskyCategory": 13,
+      "label": "Reserved",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Reserved ADS-B category."
+    },
+    {
+      "id": "uav",
+      "openskyCategory": 14,
+      "label": "Unmanned",
+      "referenceDbA": 60,
+      "mapColor": "#93a0b5",
+      "notes": "Unmanned aircraft. Placeholder only."
+    },
+    {
+      "id": "space",
+      "openskyCategory": 15,
+      "label": "Space vehicle",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Trans-atmospheric vehicle. Unused around EBBR."
+    },
+    {
+      "id": "surface-emergency",
+      "openskyCategory": 16,
+      "label": "Surface emergency",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Ground vehicle. Excluded from the noise rank."
+    },
+    {
+      "id": "surface-service",
+      "openskyCategory": 17,
+      "label": "Surface service",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Ground vehicle. Excluded from the noise rank."
+    },
+    {
+      "id": "obstacle-point",
+      "openskyCategory": 18,
+      "label": "Point obstacle",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Not an aircraft."
+    },
+    {
+      "id": "obstacle-cluster",
+      "openskyCategory": 19,
+      "label": "Cluster obstacle",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Not an aircraft."
+    },
+    {
+      "id": "obstacle-line",
+      "openskyCategory": 20,
+      "label": "Line obstacle",
+      "referenceDbA": null,
+      "mapColor": "#8b95a7",
+      "notes": "Not an aircraft."
+    }
+  ],
+  "types": [
+    { "typeCode": "A306", "name": "Airbus A300-600", "categoryId": "heavy", "referenceDbA": 93 },
+    { "typeCode": "A318", "name": "Airbus A318", "categoryId": "large", "referenceDbA": 81 },
+    { "typeCode": "A319", "name": "Airbus A319", "categoryId": "large", "referenceDbA": 82 },
+    { "typeCode": "A320", "name": "Airbus A320", "categoryId": "large", "referenceDbA": 84 },
+    { "typeCode": "A20N", "name": "Airbus A320neo", "categoryId": "large", "referenceDbA": 82 },
+    { "typeCode": "A321", "name": "Airbus A321", "categoryId": "large", "referenceDbA": 85 },
+    { "typeCode": "A21N", "name": "Airbus A321neo", "categoryId": "large", "referenceDbA": 83 },
+    { "typeCode": "A332", "name": "Airbus A330-200", "categoryId": "heavy", "referenceDbA": 91 },
+    { "typeCode": "A333", "name": "Airbus A330-300", "categoryId": "heavy", "referenceDbA": 92 },
+    { "typeCode": "A339", "name": "Airbus A330-900", "categoryId": "heavy", "referenceDbA": 90 },
+    { "typeCode": "A359", "name": "Airbus A350-900", "categoryId": "heavy", "referenceDbA": 90 },
+    { "typeCode": "A388", "name": "Airbus A380-800", "categoryId": "heavy", "referenceDbA": 96 },
+    { "typeCode": "AT76", "name": "ATR 72-600", "categoryId": "small", "referenceDbA": 78 },
+    { "typeCode": "B38M", "name": "Boeing 737 MAX 8", "categoryId": "large", "referenceDbA": 84 },
+    { "typeCode": "B733", "name": "Boeing 737-300", "categoryId": "large", "referenceDbA": 86 },
+    { "typeCode": "B738", "name": "Boeing 737-800", "categoryId": "large", "referenceDbA": 86 },
+    { "typeCode": "B739", "name": "Boeing 737-900", "categoryId": "large", "referenceDbA": 86 },
+    { "typeCode": "B744", "name": "Boeing 747-400", "categoryId": "heavy", "referenceDbA": 97 },
+    { "typeCode": "B752", "name": "Boeing 757-200", "categoryId": "high-vortex", "referenceDbA": 88 },
+    { "typeCode": "B763", "name": "Boeing 767-300", "categoryId": "heavy", "referenceDbA": 92 },
+    { "typeCode": "B77W", "name": "Boeing 777-300ER", "categoryId": "heavy", "referenceDbA": 95 },
+    { "typeCode": "B788", "name": "Boeing 787-8", "categoryId": "heavy", "referenceDbA": 89 },
+    { "typeCode": "B789", "name": "Boeing 787-9", "categoryId": "heavy", "referenceDbA": 90 },
+    { "typeCode": "BCS3", "name": "Airbus A220-300", "categoryId": "large", "referenceDbA": 79 },
+    { "typeCode": "C56X", "name": "Cessna Citation Excel", "categoryId": "light", "referenceDbA": 70 },
+    { "typeCode": "DH8D", "name": "De Havilland Dash 8 Q400", "categoryId": "small", "referenceDbA": 79 },
+    { "typeCode": "E190", "name": "Embraer E190", "categoryId": "large", "referenceDbA": 80 },
+    { "typeCode": "E195", "name": "Embraer E195", "categoryId": "large", "referenceDbA": 81 },
+    { "typeCode": "E55P", "name": "Embraer Phenom 300", "categoryId": "light", "referenceDbA": 69 }
+  ]
+}

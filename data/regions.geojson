@@ -1,0 +1,56 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "brussels-capital",
+        "name": "Brussels-Capital Region",
+        "zone": "brussels",
+        "precision": "approximate-scaffold",
+        "note": "Schematic outline so the map has a Brussels side to compare. Not an official boundary."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [4.25, 50.9],
+            [4.31, 50.91],
+            [4.39, 50.905],
+            [4.45, 50.875],
+            [4.455, 50.82],
+            [4.42, 50.78],
+            [4.35, 50.763],
+            [4.28, 50.785],
+            [4.245, 50.83],
+            [4.24, 50.87],
+            [4.25, 50.9]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "flemish-airport-belt",
+        "name": "Flemish airport belt",
+        "zone": "flanders",
+        "precision": "approximate-scaffold",
+        "note": "Schematic envelope east and north of Brussels around EBBR (Zaventem, Machelen, Steenokkerzeel, Kortenberg and neighbours). Not the whole of Flanders and not an official boundary."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [4.47, 50.96],
+            [4.66, 50.96],
+            [4.66, 50.83],
+            [4.54, 50.79],
+            [4.47, 50.84],
+            [4.47, 50.96]
+          ]
+        ]
+      }
+    }
+  ]
+}
