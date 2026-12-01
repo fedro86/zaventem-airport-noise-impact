@@ -83,9 +83,20 @@ export function markSelectedAircraft(listElement, icao24) {
 
 export function renderLegend(element, table, rows) {
   element.replaceChildren();
+  const heatTitle = document.createElement("p");
+  heatTitle.className = "legend-title";
+  heatTitle.textContent = "Noise field";
+  const scale = document.createElement("div");
+  scale.className = "heat-scale";
+  scale.setAttribute("role", "img");
+  scale.setAttribute("aria-label", "Noise intensity from pale amber to dark red");
+  const heatNote = document.createElement("p");
+  heatNote.className = "legend-note";
+  heatNote.textContent = "Dark red is higher intensity. Pale amber is the outer fade.";
+
   const title = document.createElement("p");
   title.className = "legend-title";
-  title.textContent = "On the map";
+  title.textContent = "Aircraft";
 
   const list = document.createElement("ul");
   list.className = "legend-list";
@@ -114,13 +125,13 @@ export function renderLegend(element, table, rows) {
 
   const zones = document.createElement("ul");
   zones.className = "legend-list zones";
-  zones.append(zoneItem("Brussels-Capital", "brussels"), zoneItem("Flemish airport belt", "flanders"));
+  zones.append(zoneItem("Brussels reference edge", "brussels"), zoneItem("Flemish reference edge", "flanders"));
 
   const note = document.createElement("p");
   note.className = "legend-note";
   note.textContent = `Colours follow aircraft class. List figures are placeholder ${table.meta.unit}, not measured noise.`;
 
-  element.append(title, list, zones, note);
+  element.append(heatTitle, scale, heatNote, title, list, zones, note);
 }
 
 export function renderWind(element, model) {
@@ -175,41 +186,31 @@ export function renderForecast(element, model) {
 
 export function renderHeatmap(element, model, onToggle) {
   element.replaceChildren();
-  element.append(cardHead("Noise heatmap", "Scaffold", "heatmap-heading"));
+  element.append(cardHead("Noise heatmap", "Field", "heatmap-heading", "live"));
 
   const copy = document.createElement("p");
   copy.className = "scaffold-note";
   copy.textContent =
-    "Contours are not computed. The map already shows two schematic areas — Brussels-Capital and the Flemish airport belt — so a later surface can compare them.";
-
-  const zones = document.createElement("ul");
-  zones.className = "zone-key";
-  zones.append(zoneItem("Brussels-Capital Region", "brussels"), zoneItem("Flemish airport belt", "flanders"));
+    "Each aircraft, and a short stretch of its track, adds a Gaussian kernel. Lower and louder aircraft weigh more, so the field is darkest near the airport and fades outward. The Brussels and Flemish lines are faint reference edges, not the noise.";
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "ghost-button";
   button.setAttribute("aria-pressed", model.enabled ? "true" : "false");
-  button.textContent = model.enabled ? "Heatmap layer reserved" : "Reserve heatmap layer";
+  button.textContent = model.enabled ? "Hide noise field" : "Show noise field";
   button.addEventListener("click", () => onToggle(!model.enabled));
 
-  const state = document.createElement("p");
-  state.className = "scaffold-note";
-  state.textContent = model.enabled
-    ? "The layer slot is active on the map. It still draws no contours."
-    : "The layer slot is idle. Reserving it only flags the map.";
-
-  element.append(copy, zones, button, state);
+  element.append(copy, button);
 }
 
-function cardHead(title, pill, headingId) {
+function cardHead(title, pill, headingId, tone) {
   const head = document.createElement("div");
   head.className = "card-head";
   const heading = document.createElement("h2");
   heading.id = headingId;
   heading.textContent = title;
   const badge = document.createElement("span");
-  badge.className = "pill";
+  badge.className = tone === "live" ? "pill pill-live" : "pill";
   badge.textContent = pill;
   head.append(heading, badge);
   return head;

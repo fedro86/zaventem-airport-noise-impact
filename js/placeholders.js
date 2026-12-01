@@ -41,12 +41,13 @@ export function createForecastPlaceholder(now = new Date(), timeZone = "Europe/B
   };
 }
 
-export function createHeatmapPlaceholder() {
+export function createHeatmapModel() {
   return {
-    status: "scaffold",
-    implemented: false,
-    enabled: false,
-    metric: null,
+    status: "kernel-density",
+    implemented: true,
+    enabled: true,
+    metric: "gaussian-kernel",
+    radiusMeters: 8000,
     comparison: ["brussels-capital", "flemish-airport-belt"],
   };
 }

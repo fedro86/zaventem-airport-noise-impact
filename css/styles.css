@@ -251,6 +251,11 @@ main {
   padding: 3px 8px;
 }
 
+.pill-live {
+  color: var(--ok);
+  border-color: rgba(154, 215, 194, 0.5);
+}
+
 .compass svg {
   width: 148px;
   height: 148px;
@@ -346,11 +351,18 @@ main {
   flex: 0 0 auto;
 }
 
-.swatch.zone-brussels { background: var(--blue); }
+.swatch.zone-brussels,
 .swatch.zone-flanders {
   background: transparent;
-  border: 1.5px dashed var(--mint);
+  border: 1px dashed rgba(214, 222, 234, 0.75);
   border-radius: 2px;
+}
+
+.heat-scale {
+  height: 10px;
+  margin: 8px 0 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 198, 96, 0.2), #ff8c2e 42%, #e64422 68%, #560806);
 }
 
 .map-wrap {

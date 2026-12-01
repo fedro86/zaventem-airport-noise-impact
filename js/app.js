@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { fetchTraffic, enrichAircraftType } from "./adsb.js";
 import { loadNoiseTable, resolveNoise } from "./noise.js";
-import { createWindPlaceholder, createForecastPlaceholder, createHeatmapPlaceholder } from "./placeholders.js";
+import { createWindPlaceholder, createForecastPlaceholder, createHeatmapModel } from "./placeholders.js";
 import { createDashboardMap } from "./map.js";
 import {
   renderFeedStatus,
@@ -26,7 +26,7 @@ const legendEl = document.querySelector("#legend");
 const forceSample = new URLSearchParams(window.location.search).get("sample") === "1";
 const wind = createWindPlaceholder();
 const forecast = createForecastPlaceholder(new Date(), CONFIG.timeZone);
-const heatmap = createHeatmapPlaceholder();
+const heatmap = createHeatmapModel();
 
 let polling = false;
 let timer = 0;
@@ -79,7 +79,7 @@ await refresh();
 
 function toggleHeatmap(enabled) {
   heatmap.enabled = enabled;
-  mapApi.setHeatmapReserved(enabled);
+  mapApi.setHeatmapEnabled(enabled);
   renderHeatmap(heatmapEl, heatmap, toggleHeatmap);
 }
 

@@ -2,11 +2,12 @@
 
 Brussels Airport (EBBR) sits in Zaventem, on the Flemish side of the border, a short distance from the Brussels-Capital Region. Departures and arrivals cross both. This project is a dark, map-first dashboard for that traffic: where aircraft are, what they are, and — once the later pieces exist — how wind and a noise surface fall on Brussels compared with the surrounding Flemish municipalities.
 
-This repository is the skeleton. The map, the OpenSky client, and the noise-category table work. Wind, the multi-day forecast, and the noise heatmap are reserved on purpose, with data contracts and empty panels, so those parts can be added without rearranging the app.
+This repository is the skeleton. The map, the OpenSky client, the noise-category table, and a kernel-density noise field work. Wind and the multi-day forecast stay reserved.
 
 ## What is in place
 
-- A full-window dark map centered on the airport, using Leaflet and the Esri World Dark Gray canvas. Brussels Airport is marked, and two **schematic** outlines show the Brussels-Capital Region and a Flemish airport belt (Zaventem and its neighbours). Those outlines are not official boundaries and they are not a noise contour.
+- A full-window dark map centered on the airport, using Leaflet and the Esri World Dark Gray canvas. Brussels Airport is marked. The Brussels-Capital Region and the Flemish airport belt remain as faint dashed reference edges. They are schematic, not official boundaries, and they are not the noise.
+- A noise field drawn as overlapping Gaussian kernels. Each aircraft contributes its position and a short stretch along its track. The kernel is heavier when the placeholder level is higher and the aircraft is lower, so the colour runs from dark red near the airport to pale amber as it fades. Hide it from the heatmap panel. It is a relative field from the current positions, not a regulatory contour.
 - An OpenSky Network client for the public `states/all` endpoint, bounded to a study window around Brussels. Each positioned aircraft keeps latitude, longitude, barometric altitude, ground speed, track, vertical rate, and the ADS-B emitter category.
 - A type-enrichment hook. State vectors do not carry an ICAO type designator (A320, B738, …). `enrichAircraftType` is the seam for a later hex-to-type table. Until that exists, live traffic is labelled from the emitter category. Sample tracks already include type codes so the type path can be seen offline.
 - `data/aircraft-noise.json`, which maps OpenSky emitter categories and common ICAO type codes to a placeholder level in dB(A). The UI uses those numbers only to rank and colour traffic. They are not measurements, certification values, or Lden / Lnight contours.
@@ -14,13 +15,12 @@ This repository is the skeleton. The map, the OpenSky client, and the noise-cate
 
 ## What is scaffolded only
 
-These three are visible in the interface and have module contracts, and they do not yet fetch or compute anything:
+These two are visible in the interface and have module contracts, and they do not yet fetch anything:
 
 | Piece | Module | Current behaviour |
 | --- | --- | --- |
 | Wind | `createWindPlaceholder()` in `js/placeholders.js` | Direction, speed, gust, and observation time stay empty. The compass is drawn with no needle. |
 | Forecast | `createForecastPlaceholder()` | Three upcoming days in Europe/Brussels, with no summary, wind, or precipitation. |
-| Noise heatmap | `createHeatmapPlaceholder()` | A control can reserve the layer slot. Reserving it shows a banner. It draws no contours and compares no levels. The two study outlines are the geographic stand-in for a later Brussels-versus-Flanders surface. |
 
 Polling OpenSky is opt-in (a checkbox, every 30 seconds). Anonymous use of that API is credit-limited. A single refresh runs when the page loads.
 
@@ -58,10 +58,11 @@ index.html              Page shell
 css/styles.css          Dark dashboard styles
 js/config.js            Airport, map, study window, feed timing
 js/app.js               Wires the page together
-js/map.js               Leaflet map, study outlines, aircraft markers
+js/map.js               Leaflet map, reference edges, aircraft markers
+js/heatmap.js           Gaussian kernel field
 js/adsb.js              OpenSky URL, state-vector parser, type hook, sample fallback
 js/noise.js             Category and type lookup
-js/placeholders.js      Wind, forecast, and heatmap contracts
+js/placeholders.js      Wind, forecast, and heatmap model
 js/panels.js            Renders the rails and the legend
 js/format.js            Altitude, speed, and clock formatting
 data/aircraft-noise.json
@@ -83,7 +84,7 @@ Altitudes from OpenSky are metres and are shown in feet. Speeds are converted fr
 
 1. Add a type resolver behind `enrichAircraftType` (a local ICAO24-to-type table, or OpenSky metadata behind a small server). Keep any API credentials on that server, not in this static client.
 2. Replace the placeholder decibel table with a real model: distance, thrust or a procedure assumption, and a documented metric. Do not present the current numbers as measured noise.
-3. Implement the heatmap as two comparable surfaces, one for the Brussels outline and one for the Flemish belt, on a shared scale. The reserve-layer control is only a slot.
+3. Split the kernel field into comparable Brussels and Flemish exposure on the same scale. The field itself is already drawn.
 4. Fill `createWindPlaceholder` from an EBBR observation (METAR is the obvious source) and `createForecastPlaceholder` from a forecast provider. The panels already expect direction, speed, and three daily entries.
 5. Infer arrival versus departure from vertical rate and runway heading, so the list can separate overflights from airport traffic.
 6. If anonymous OpenSky limits get in the way, put a proxy in front of the feed and keep the browser on the same `fetchTraffic` shape.

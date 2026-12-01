@@ -10,10 +10,11 @@ import {
 } from "../js/adsb.js";
 import { formatAltitude, formatDecibels } from "../js/format.js";
 import { noiseBand, resolveNoise } from "../js/noise.js";
+import { heatColor, heatSamples, kernelWeight } from "../js/heatmap.js";
 import {
   FORECAST_DAYS,
   createForecastPlaceholder,
-  createHeatmapPlaceholder,
+  createHeatmapModel,
   createWindPlaceholder,
 } from "../js/placeholders.js";
 
@@ -120,11 +121,38 @@ assert.deepEqual(
 assert.equal(forecast.entries[0].label, "Tue 16 Jun");
 assert.ok(forecast.entries.every((entry) => entry.summary === null && entry.windSpeedKt === null));
 
-const heatmap = createHeatmapPlaceholder();
-assert.equal(heatmap.implemented, false);
-assert.equal(heatmap.enabled, false);
-assert.equal(heatmap.metric, null);
-assert.deepEqual(heatmap.comparison, ["brussels-capital", "flemish-airport-belt"]);
+const heatmap = createHeatmapModel();
+assert.equal(heatmap.implemented, true);
+assert.equal(heatmap.enabled, true);
+assert.equal(heatmap.metric, "gaussian-kernel");
+assert.equal(heatmap.radiusMeters, 8000);
+
+const groundWeight = kernelWeight({ onGround: true, baroAltitudeM: 56 }, 85);
+const cruiseWeight = kernelWeight({ onGround: false, baroAltitudeM: 11000 }, 95);
+assert.ok(groundWeight > 0.4);
+assert.ok(cruiseWeight < 0.05);
+assert.ok(groundWeight > cruiseWeight);
+assert.equal(kernelWeight({ onGround: true, baroAltitudeM: 0 }, null), 0);
+const cold = heatColor(0);
+const hot = heatColor(1);
+assert.equal(cold[3], 0);
+assert.ok(hot[0] > hot[2]);
+assert.ok(hot[3] > 180);
+
+const kernels = heatSamples([
+  {
+    aircraft: {
+      latitude: 50.9,
+      longitude: 4.48,
+      onGround: false,
+      trueTrack: 90,
+      baroAltitudeM: 800,
+    },
+    noise: { referenceDbA: 84 },
+  },
+]);
+assert.ok(kernels.length >= 2);
+assert.ok(kernels[0].weight > kernels[kernels.length - 1].weight);
 
 assert.equal(regions.type, "FeatureCollection");
 assert.equal(regions.features.length, 2);

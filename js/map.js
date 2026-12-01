@@ -1,20 +1,22 @@
 import { formatAltitude, formatSpeed } from "./format.js";
+import { createNoiseHeatLayer, heatSamples } from "./heatmap.js";
 
 const SAFE_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 const ZONE_STYLE = {
   brussels: {
-    color: "#8eb6ff",
-    weight: 2,
-    fillColor: "#8eb6ff",
-    fillOpacity: 0.08,
+    color: "rgba(214, 222, 234, 0.45)",
+    weight: 1,
+    opacity: 0.7,
+    fillOpacity: 0,
+    dashArray: "1 8",
   },
   flanders: {
-    color: "#7dcea0",
-    weight: 2,
-    dashArray: "6 6",
-    fillColor: "#7dcea0",
-    fillOpacity: 0.07,
+    color: "rgba(214, 222, 234, 0.32)",
+    weight: 1,
+    opacity: 0.55,
+    fillOpacity: 0,
+    dashArray: "1 8",
   },
 };
 
@@ -44,6 +46,8 @@ export function createDashboardMap(container, { config, onSelect }) {
     }).addTo(map);
   }
 
+  const heatLayer = createNoiseHeatLayer(L);
+  heatLayer.addTo(map);
   const studyLayer = L.layerGroup().addTo(map);
   const aircraftLayer = L.layerGroup().addTo(map);
   const markers = new Map();
@@ -72,13 +76,9 @@ export function createDashboardMap(container, { config, onSelect }) {
   function showStudyAreas(geojson) {
     studyLayer.clearLayers();
     L.geoJSON(geojson, {
+      interactive: false,
       style(feature) {
         return ZONE_STYLE[feature.properties.zone] ?? ZONE_STYLE.brussels;
-      },
-      onEachFeature(feature, layer) {
-        const tip = document.createElement("span");
-        tip.textContent = feature.properties.name;
-        layer.bindTooltip(tip, { sticky: true, className: "zone-tip" });
       },
     }).addTo(studyLayer);
   }
@@ -108,6 +108,7 @@ export function createDashboardMap(container, { config, onSelect }) {
         }).addTo(aircraftLayer);
       }
     });
+    heatLayer.setSamples(heatSamples(rows));
   }
 
   function focus(icao24) {
@@ -118,16 +119,17 @@ export function createDashboardMap(container, { config, onSelect }) {
     marker.openPopup();
   }
 
-  function setHeatmapReserved(enabled) {
-    const banner = document.getElementById("heatmap-banner");
-    if (banner) banner.hidden = !enabled;
+  function setHeatmapEnabled(enabled) {
+    const visible = map.hasLayer(heatLayer);
+    if (enabled && !visible) heatLayer.addTo(map);
+    if (!enabled && visible) map.removeLayer(heatLayer);
   }
 
   window.addEventListener("resize", () => {
     map.invalidateSize();
   });
 
-  return { showStudyAreas, setAircraft, focus, setHeatmapReserved };
+  return { showStudyAreas, setAircraft, focus, setHeatmapEnabled };
 }
 
 function aircraftIcon(L, aircraft, color) {
