@@ -1,0 +1,273 @@
+# Private tailnet preview for each same-repo pull request.
+# Published at https://pr-<N>-zaventem.dev.fedro.me and removed on close.
+name: Preview
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - edited
+      - closed
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-pr-${{ github.event.pull_request.number }}
+  # New deploys cancel an in-progress deploy. A close waits, then removes.
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+jobs:
+  preview:
+    name: Preview
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || github.event.pull_request.state == 'open')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_HOST: 100.108.195.125
+      PREVIEW_USER: previews
+      PREVIEW_LABEL: pr-${{ github.event.pull_request.number }}-zaventem
+      PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-zaventem.dev.fedro.me
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Checkout pull request head
+        if: github.event.action != 'closed'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Run npm check
+        if: github.event.action != 'closed'
+        run: |
+          if [ -f package.json ] && jq -e '.scripts.check | type == "string" and length > 0' package.json >/dev/null; then
+            npm run check
+          else
+            echo "No npm check script; skipping."
+          fi
+
+      - name: Join tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:gh-previews
+          hostname: gh-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}
+
+      - name: Install deploy key
+        env:
+          PREVIEWS_SSH_KEY: ${{ secrets.PREVIEWS_SSH_KEY }}
+          PREVIEWS_KNOWN_HOSTS: ${{ secrets.PREVIEWS_KNOWN_HOSTS }}
+        run: |
+          key_dir="${RUNNER_TEMP}/preview-ssh"
+          umask 077
+          mkdir -p "$key_dir"
+          printf '%s\n' "$PREVIEWS_SSH_KEY" > "${key_dir}/id_ed25519"
+          printf '%s\n' "$PREVIEWS_KNOWN_HOSTS" > "${key_dir}/known_hosts"
+          chmod 600 "${key_dir}/id_ed25519" "${key_dir}/known_hosts"
+          if ! grep -q 'OPENSSH PRIVATE KEY' "${key_dir}/id_ed25519"; then
+            echo "PREVIEWS_SSH_KEY is not an OpenSSH private key"
+            exit 1
+          fi
+          sed -i 's/\r$//' "${key_dir}/id_ed25519" "${key_dir}/known_hosts"
+          if ! grep -F -q '[100.108.195.125]:2222' "${key_dir}/known_hosts"; then
+            echo "PREVIEWS_KNOWN_HOSTS is missing the bracketed [100.108.195.125]:2222 entry"
+            exit 1
+          fi
+          ssh-keygen -l -f "${key_dir}/known_hosts"
+          # KEY_DIR is exported to later steps; the wrapper reads it at runtime.
+          cat > "${key_dir}/ssh" <<'EOF'
+          #!/bin/sh
+          exec /usr/bin/ssh \
+            -i "$KEY_DIR/id_ed25519" \
+            -p 2222 \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$KEY_DIR/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            "$@"
+          EOF
+          chmod 700 "${key_dir}/ssh"
+          sh -n "${key_dir}/ssh"
+          echo "KEY_DIR=${key_dir}" >> "$GITHUB_ENV"
+
+      - name: Stage site and _preview.json
+        if: github.event.action != 'closed'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ ! "$PREVIEW_LABEL" =~ ^pr-[0-9]+-zaventem$ ]]; then
+            echo "Refusing unexpected preview label"
+            exit 1
+          fi
+          stage="${RUNNER_TEMP}/preview-site"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          # Publish the files python http.server would serve, minus repo tooling.
+          rsync -a \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'node_modules/' \
+            --exclude 'tests/' \
+            --exclude 'docs/' \
+            --exclude 'scripts/' \
+            --exclude 'package.json' \
+            --exclude 'package-lock.json' \
+            --exclude 'npm-shrinkwrap.json' \
+            --exclude 'yarn.lock' \
+            --exclude 'pnpm-lock.yaml' \
+            --exclude '.gitignore' \
+            --exclude '.gitattributes' \
+            --exclude '.DS_Store' \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude 'README.md' \
+            ./ "$stage/"
+          updated_at="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          jq --arg updated_at "$updated_at" '
+            . as $e
+            | {
+                project: "zaventem",
+                repo: $e.repository.full_name,
+                number: $e.pull_request.number,
+                title: env.PR_TITLE,
+                branch: $e.pull_request.head.ref,
+                sha: $e.pull_request.head.sha[0:7],
+                draft: $e.pull_request.draft,
+                pr_url: $e.pull_request.html_url,
+                url: "https://pr-\($e.pull_request.number)-zaventem.dev.fedro.me",
+                updated_at: $updated_at
+              }
+            | if (.repo != "fedro86/zaventem-airport-noise-impact")
+                or (.number | type) != "number"
+                or (.title | type) != "string"
+                or (.branch | type) != "string"
+                or (.sha | test("^[0-9a-f]{7}$") | not)
+                or (.draft | type) != "boolean"
+                or (.pr_url | type) != "string"
+                or (.url != env.PREVIEW_URL)
+                or (.updated_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$") | not)
+              then error("invalid preview metadata")
+              else .
+              end
+          ' "$GITHUB_EVENT_PATH" > "$stage/_preview.json"
+          echo "Staged preview tree:"
+          find "$stage" -printf '%P\n' | sort
+          echo "STAGE_DIR=${stage}" >> "$GITHUB_ENV"
+
+      - name: Publish preview
+        if: github.event.action != 'closed'
+        run: |
+          if [[ ! "$PREVIEW_LABEL" =~ ^pr-[0-9]+-zaventem$ ]]; then
+            echo "Refusing unexpected preview label"
+            exit 1
+          fi
+          # Peer info can lag a new ephemeral node. Retry only the allowed rsync.
+          attempt=1
+          while true; do
+            if rsync -rlv --delete --stats --timeout=120 \
+              -e "${KEY_DIR}/ssh" \
+              "${STAGE_DIR}/" \
+              "${PREVIEW_USER}@${PREVIEW_HOST}:${PREVIEW_LABEL}/"; then
+              echo "rsync completed successfully for ${PREVIEW_LABEL}"
+              break
+            fi
+            if [ "$attempt" -ge 6 ]; then
+              echo "rsync failed after ${attempt} attempts"
+              exit 1
+            fi
+            echo "rsync attempt ${attempt} failed; retrying in 5s"
+            attempt=$((attempt + 1))
+            sleep 5
+          done
+
+      - name: Remove preview
+        if: github.event.action == 'closed'
+        run: |
+          if [[ ! "$PREVIEW_LABEL" =~ ^pr-[0-9]+-zaventem$ ]]; then
+            echo "Refusing unexpected preview label"
+            exit 1
+          fi
+          attempt=1
+          while true; do
+            if "${KEY_DIR}/ssh" "${PREVIEW_USER}@${PREVIEW_HOST}" "rm-preview ${PREVIEW_LABEL}"; then
+              echo "rm-preview completed successfully for ${PREVIEW_LABEL}"
+              break
+            fi
+            if [ "$attempt" -ge 6 ]; then
+              echo "rm-preview failed after ${attempt} attempts"
+              exit 1
+            fi
+            echo "rm-preview attempt ${attempt} failed; retrying in 5s"
+            attempt=$((attempt + 1))
+            sleep 5
+          done
+
+      - name: Update sticky preview comment
+        if: success()
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const marker = "<!-- pr-preview:zaventem -->";
+            const pr = context.payload.pull_request;
+            const url = `https://pr-${pr.number}-zaventem.dev.fedro.me`;
+            const sha = pr.head.sha;
+            const removed = context.payload.action === "closed";
+            const body = removed
+              ? [
+                  marker,
+                  "",
+                  `Preview removed. ${url} is no longer published.`,
+                  "",
+                  `Last head commit: \`${sha}\``,
+                  "",
+                ].join("\n")
+              : [
+                  marker,
+                  "",
+                  `Preview: ${url}`,
+                  "",
+                  `Deployed commit: \`${sha}\``,
+                  "",
+                ].join("\n");
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              per_page: 100,
+            });
+            const existing = comments.find((comment) => {
+              return (
+                comment.user &&
+                comment.user.login === "github-actions[bot]" &&
+                typeof comment.body === "string" &&
+                comment.body.includes(marker)
+              );
+            });
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body,
+              });
+            }
