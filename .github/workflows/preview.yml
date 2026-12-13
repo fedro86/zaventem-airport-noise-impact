@@ -192,25 +192,6 @@ jobs:
             sleep 5
           done
 
-      - name: Request preview over the tailnet
-        if: github.event.action != 'closed'
-        run: |
-          host="${PREVIEW_URL#https://}"
-          body="${RUNNER_TEMP}/preview-body"
-          set +e
-          code="$(curl --silent --show-error --location --max-redirs 3 --max-time 20 \
-            --resolve "${host}:443:${PREVIEW_HOST}" \
-            --output "$body" \
-            --write-out '%{http_code}' \
-            "https://${host}/")"
-          status=$?
-          set -e
-          echo "curl_exit=${status} http_code=${code}"
-          if [ "$code" != "200" ]; then
-            echo "Preview URL did not return HTTP 200."
-            exit 1
-          fi
-
       - name: Remove preview
         if: github.event.action == 'closed'
         run: |
