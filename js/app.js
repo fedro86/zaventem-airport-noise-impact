@@ -1,7 +1,8 @@
 import { CONFIG } from "./config.js";
 import { fetchTraffic, enrichAircraftType } from "./adsb.js";
 import { loadNoiseTable, resolveNoise } from "./noise.js";
-import { createWindPlaceholder, createForecastPlaceholder, createHeatmapModel } from "./placeholders.js";
+import { FORECAST_DAYS, createHeatmapModel } from "./placeholders.js";
+import { fetchWeather, loadingWeather, unavailableWeather } from "./weather.js";
 import { createDashboardMap } from "./map.js";
 import {
   renderFeedStatus,
@@ -24,13 +25,15 @@ const heatmapEl = document.querySelector("#heatmap-panel");
 const legendEl = document.querySelector("#legend");
 
 const forceSample = new URLSearchParams(window.location.search).get("sample") === "1";
-const wind = createWindPlaceholder();
-const forecast = createForecastPlaceholder(new Date(), CONFIG.timeZone);
+const initialWeather = loadingWeather(new Date(), CONFIG.timeZone);
+let wind = initialWeather.wind;
+let forecast = initialWeather.forecast;
 const heatmap = createHeatmapModel();
 
 let polling = false;
 let timer = 0;
 let inFlight = false;
+let weatherInFlight = false;
 let rows = [];
 let lastStatus = null;
 
@@ -42,6 +45,7 @@ const mapApi = createDashboardMap(document.querySelector("#map"), {
 renderWind(windEl, wind);
 renderForecast(forecastEl, forecast);
 renderHeatmap(heatmapEl, heatmap, toggleHeatmap);
+const weatherPromise = refreshWeather();
 if (forceSample) {
   liveToggle.disabled = true;
   liveToggle.parentElement.title = "Sample mode does not poll OpenSky. Remove ?sample=1 to use the live feed.";
@@ -49,6 +53,7 @@ if (forceSample) {
 
 refreshButton.addEventListener("click", () => {
   refresh();
+  refreshWeather();
 });
 
 document.querySelector("#live-label-text").textContent =
@@ -76,6 +81,7 @@ const regions = await fetchJson(CONFIG.paths.regions);
 renderLegend(legendEl, noiseTable, []);
 mapApi.showStudyAreas(regions);
 await refresh();
+await weatherPromise;
 
 function toggleHeatmap(enabled) {
   heatmap.enabled = enabled;
@@ -133,6 +139,35 @@ async function refresh() {
   } finally {
     inFlight = false;
     refreshButton.removeAttribute("aria-busy");
+  }
+}
+
+async function refreshWeather() {
+  if (weatherInFlight) return;
+  weatherInFlight = true;
+  const loading = loadingWeather(new Date(), CONFIG.timeZone);
+  renderWind(windEl, loading.wind);
+  renderForecast(forecastEl, loading.forecast);
+  try {
+    const result = await fetchWeather({
+      baseUrl: CONFIG.openMeteo.baseUrl,
+      latitude: CONFIG.airport.lat,
+      longitude: CONFIG.airport.lng,
+      timeZone: CONFIG.timeZone,
+      timeoutMs: CONFIG.openMeteo.timeoutMs,
+      windSpeedUnit: CONFIG.openMeteo.windSpeedUnit,
+      forecastDays: FORECAST_DAYS,
+    });
+    wind = result.wind;
+    forecast = result.forecast;
+  } catch (error) {
+    const failed = unavailableWeather(error?.message || "Open-Meteo could not be reached.", new Date(), CONFIG.timeZone);
+    wind = failed.wind;
+    forecast = failed.forecast;
+  } finally {
+    weatherInFlight = false;
+    renderWind(windEl, wind);
+    renderForecast(forecastEl, forecast);
   }
 }
 

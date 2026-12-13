@@ -7,7 +7,7 @@
     <title>Zaventem aircraft noise</title>
     <meta
       name="description"
-      content="Dark map of aircraft around Brussels Airport, with scaffolding for noise, wind, and forecast."
+      content="Dark map of aircraft around Brussels Airport, with live wind, a 3-day forecast, and a noise field."
     />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,8 +59,8 @@
         </section>
 
         <aside class="rail rail-context" aria-label="Conditions">
-          <section id="wind-panel" class="card" aria-labelledby="wind-heading"></section>
-          <section id="forecast-panel" class="card" aria-labelledby="forecast-heading"></section>
+          <section id="wind-panel" class="card" aria-labelledby="wind-heading" aria-live="polite"></section>
+          <section id="forecast-panel" class="card" aria-labelledby="forecast-heading" aria-live="polite"></section>
           <section id="heatmap-panel" class="card" aria-labelledby="heatmap-heading"></section>
         </aside>
       </main>

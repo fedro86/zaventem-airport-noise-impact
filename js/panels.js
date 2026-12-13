@@ -1,4 +1,11 @@
-import { formatAltitude, formatClock, formatDecibels, formatSpeed } from "./format.js";
+import {
+  formatAltitude,
+  formatClock,
+  formatDecibels,
+  formatKnots,
+  formatSpeed,
+  formatWindDirection,
+} from "./format.js";
 import { noiseBand } from "./noise.js";
 
 export function renderFeedStatus(element, { state, result, count, polling, forcedSample, message, timeZone }) {
@@ -135,53 +142,93 @@ export function renderLegend(element, table, rows) {
 }
 
 export function renderWind(element, model) {
+  const wind = model && typeof model === "object" ? model : {};
+  const status = typeof wind.status === "string" ? wind.status : "scaffold";
+  const badge = conditionBadge(status, wind.runway?.id ? `Rwy ${wind.runway.id}` : "Live");
+  const rotation = compassRotation(wind.directionDeg);
+
   element.replaceChildren();
-  element.append(cardHead("Wind", "Scaffold", "wind-heading"));
+  element.dataset.state = status;
+  element.setAttribute("aria-busy", status === "loading" ? "true" : "false");
+  element.append(cardHead("Wind", badge.label, "wind-heading", badge.tone));
 
   const compass = document.createElement("div");
   compass.className = "compass";
   compass.setAttribute("role", "img");
-  compass.setAttribute("aria-label", "Compass with no wind observation");
-  compass.innerHTML = compassMarkup();
+  compass.setAttribute("aria-label", compassLabel(wind));
+  if (rotation != null) compass.dataset.direction = String(rotation);
+  compass.innerHTML = compassMarkup(rotation);
+  element.append(compass);
+
+  if (rotation != null) {
+    const from = document.createElement("p");
+    from.className = "compass-from";
+    from.textContent = "From";
+    element.append(from);
+  }
 
   const facts = document.createElement("dl");
   facts.className = "facts";
-  facts.append(
-    fact("Direction", dash(model.directionDeg, "°")),
-    fact("Speed", dash(model.speedKt, " kt")),
-    fact("Gust", dash(model.gustKt, " kt")),
-    fact("Observed", model.observedAt ? model.observedAt : "—"),
-  );
+  const items = [
+    fact("Direction", formatWindDirection(wind.directionDeg)),
+    fact("Speed", formatKnots(wind.speedKt)),
+    fact("Gust", formatKnots(wind.gustKt)),
+  ];
+  if (typeof wind.sky === "string" && wind.sky) items.push(fact("Sky", wind.sky));
+  items.push(fact("Observed", observedLabel(wind)));
+  facts.append(...items);
+  element.append(facts);
 
-  const note = document.createElement("p");
-  note.className = "scaffold-note";
-  note.textContent = "Wind feed is not connected. The next step is an EBBR observation, without inventing a direction here.";
+  if (status === "ready" && wind.runway && typeof wind.runway.summary === "string") {
+    const hint = document.createElement("p");
+    hint.className = "runway-hint";
+    hint.textContent = wind.runway.summary;
+    element.append(hint);
+  }
 
-  element.append(compass, facts, note);
+  element.append(windNote(status, wind));
 }
 
 export function renderForecast(element, model) {
+  const forecast = model && typeof model === "object" ? model : {};
+  const status = typeof forecast.status === "string" ? forecast.status : "scaffold";
+  const days = Number.isInteger(forecast.days) ? forecast.days : 3;
+  const badge = conditionBadge(status, `${days}-day`);
+  const entries = Array.isArray(forecast.entries) ? forecast.entries : [];
+
   element.replaceChildren();
-  element.append(cardHead("Forecast", "Scaffold", "forecast-heading"));
+  element.dataset.state = status;
+  element.setAttribute("aria-busy", status === "loading" ? "true" : "false");
+  element.append(cardHead("Forecast", badge.label, "forecast-heading", badge.tone));
 
   const list = document.createElement("ol");
   list.className = "forecast";
-  model.entries.forEach((entry) => {
+  entries.forEach((entry) => {
+    if (!entry || typeof entry !== "object") return;
     const item = document.createElement("li");
     const label = document.createElement("span");
     label.className = "forecast-day";
-    label.textContent = entry.label;
+    label.textContent = typeof entry.label === "string" && entry.label ? entry.label : "—";
+
+    const summary = typeof entry.summary === "string" && entry.summary ? entry.summary : null;
     const value = document.createElement("span");
-    value.className = "forecast-value";
-    value.textContent = entry.summary ?? "—";
-    item.append(label, value);
+    value.className = summary ? "forecast-value" : "forecast-value is-empty";
+    value.textContent = summary ?? "—";
+
+    item.append(label);
+    if (typeof entry.runwayId === "string" && entry.runwayId) {
+      const tag = document.createElement("span");
+      tag.className = "runway-tag";
+      tag.textContent = `Rwy ${entry.runwayId}`;
+      const hint = typeof entry.runwayHint === "string" ? entry.runwayHint : "";
+      tag.setAttribute("aria-label", hint ? `Runway ${entry.runwayId}. ${hint}` : `Runway ${entry.runwayId}`);
+      item.append(tag);
+    }
+    item.append(value);
     list.append(item);
   });
 
-  const note = document.createElement("p");
-  note.className = "scaffold-note";
-  note.textContent = `${model.days}-day forecast scaffold. No weather provider is connected, so these days stay empty.`;
-  element.append(list, note);
+  element.append(list, forecastNote(status, forecast, days));
 }
 
 export function renderHeatmap(element, model, onToggle) {
@@ -210,10 +257,88 @@ function cardHead(title, pill, headingId, tone) {
   heading.id = headingId;
   heading.textContent = title;
   const badge = document.createElement("span");
-  badge.className = tone === "live" ? "pill pill-live" : "pill";
+  badge.className = tone === "live" ? "pill pill-live" : tone === "warn" ? "pill pill-warn" : "pill";
   badge.textContent = pill;
   head.append(heading, badge);
   return head;
+}
+
+function conditionBadge(status, readyLabel) {
+  if (status === "loading") return { label: "Loading", tone: null };
+  if (status === "error") return { label: "Unavailable", tone: "warn" };
+  if (status === "empty") return { label: "No data", tone: "warn" };
+  if (status === "ready") return { label: readyLabel, tone: "live" };
+  return { label: "Scaffold", tone: null };
+}
+
+function windNote(status, model) {
+  const note = document.createElement("p");
+  note.className = "scaffold-note";
+  if (status === "ready") {
+    note.append(
+      document.createTextNode("Speeds are knots from "),
+      openMeteoLink(),
+      document.createTextNode(". Direction is where the wind is coming from. The runway line is a wind-only hint, not the airport's choice."),
+    );
+    return note;
+  }
+  if (status === "loading") note.textContent = "Reading the Open-Meteo wind observation for EBBR…";
+  else if (status === "error") note.textContent = `${noteMessage(model, "Wind observation is unavailable.")} The map is unaffected.`;
+  else if (status === "empty") note.textContent = noteMessage(model, "Open-Meteo returned no usable wind for EBBR.");
+  else note.textContent = "Wind feed is not connected. The next step is an EBBR observation, without inventing a direction here.";
+  return note;
+}
+
+function forecastNote(status, model, days) {
+  const note = document.createElement("p");
+  note.className = "scaffold-note";
+  if (status === "ready") {
+    note.append(
+      document.createTextNode(`The next ${days} days at EBBR from `),
+      openMeteoLink(),
+      document.createTextNode(". Speeds are knots. A runway tag is a wind-only hint for where departure noise is more likely, not the airport's choice."),
+    );
+    return note;
+  }
+  if (status === "loading") note.textContent = `Reading the ${days}-day Open-Meteo forecast for EBBR…`;
+  else if (status === "error") note.textContent = `${noteMessage(model, "Forecast is unavailable.")} The map is unaffected.`;
+  else if (status === "empty") note.textContent = noteMessage(model, "Open-Meteo returned no usable forecast for EBBR.");
+  else note.textContent = `${days}-day forecast scaffold. No weather provider is connected, so these days stay empty.`;
+  return note;
+}
+
+function noteMessage(model, fallback) {
+  return typeof model.message === "string" && model.message.trim() ? model.message.trim() : fallback;
+}
+
+function openMeteoLink() {
+  const link = document.createElement("a");
+  link.href = "https://open-meteo.com/";
+  link.textContent = "Open-Meteo";
+  link.rel = "noreferrer";
+  link.target = "_blank";
+  return link;
+}
+
+function observedLabel(model) {
+  if (typeof model.observedAt !== "string" || !model.observedAt) return "—";
+  try {
+    return formatClock(model.observedAt, model.timeZone || "Europe/Brussels");
+  } catch {
+    return "—";
+  }
+}
+
+function compassLabel(model) {
+  if (!Number.isFinite(model.directionDeg)) return "Compass with no wind observation";
+  const direction = formatWindDirection(model.directionDeg);
+  const speed = Number.isFinite(model.speedKt) ? `, ${Math.round(model.speedKt)} knots` : "";
+  return `Wind from ${direction}${speed}`;
+}
+
+function compassRotation(directionDeg) {
+  if (!Number.isFinite(directionDeg)) return null;
+  return ((Math.round(directionDeg) % 360) + 360) % 360;
 }
 
 function fact(label, value) {
@@ -226,10 +351,6 @@ function fact(label, value) {
   return wrap;
 }
 
-function dash(value, suffix) {
-  return Number.isFinite(value) ? `${value}${suffix}` : "—";
-}
-
 function zoneItem(label, zone) {
   const item = document.createElement("li");
   const swatch = document.createElement("span");
@@ -240,17 +361,27 @@ function zoneItem(label, zone) {
   return item;
 }
 
-function compassMarkup() {
+function compassMarkup(rotation) {
+  const needle = rotation == null
+    ? ""
+    : `<g class="compass-needle" transform="rotate(${rotation} 80 80)">
+         <path d="M80 72 L80 112" class="compass-needle-tail"></path>
+         <path d="M80 28 L87 78 L80 68 L73 78 Z" class="compass-needle-head"></path>
+       </g>`;
+  const caption = rotation == null
+    ? `<text x="80" y="104" text-anchor="middle" class="compass-unset">Unset</text>`
+    : "";
   return `
     <svg viewBox="0 0 160 160" aria-hidden="true">
       <circle cx="80" cy="80" r="62" class="compass-ring"></circle>
-      <circle cx="80" cy="80" r="4" class="compass-hub"></circle>
       <path d="M80 22 L80 34 M80 126 L80 138 M22 80 L34 80 M126 80 L138 80" class="compass-ticks"></path>
+      ${needle}
+      <circle cx="80" cy="80" r="4" class="compass-hub"></circle>
       <text x="80" y="18" text-anchor="middle">N</text>
       <text x="80" y="152" text-anchor="middle">S</text>
       <text x="14" y="84" text-anchor="middle">W</text>
       <text x="146" y="84" text-anchor="middle">E</text>
-      <text x="80" y="104" text-anchor="middle" class="compass-unset">Unset</text>
+      ${caption}
     </svg>
   `;
 }

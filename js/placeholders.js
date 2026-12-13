@@ -12,7 +12,8 @@ export function createWindPlaceholder() {
   };
 }
 
-export function createForecastPlaceholder(now = new Date(), timeZone = "Europe/Brussels") {
+export function createForecastPlaceholder(now = new Date(), timeZone = "Europe/Brussels", days = FORECAST_DAYS) {
+  const count = Number.isInteger(days) && days > 0 && days <= 16 ? days : FORECAST_DAYS;
   const today = isoDateInTimeZone(now, timeZone);
   const labelFormat = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -21,7 +22,7 @@ export function createForecastPlaceholder(now = new Date(), timeZone = "Europe/B
     month: "short",
   });
   const entries = [];
-  for (let offset = 1; offset <= FORECAST_DAYS; offset += 1) {
+  for (let offset = 1; offset <= count; offset += 1) {
     const date = addIsoDays(today, offset);
     entries.push({
       date,
@@ -36,7 +37,7 @@ export function createForecastPlaceholder(now = new Date(), timeZone = "Europe/B
     status: "scaffold",
     implemented: false,
     provider: null,
-    days: FORECAST_DAYS,
+    days: count,
     entries,
   };
 }

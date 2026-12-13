@@ -29,6 +29,11 @@ export const CONFIG = {
     pollIntervalMs: 30000,
     timeoutMs: 8000,
   },
+  openMeteo: {
+    baseUrl: "https://api.open-meteo.com/v1/forecast",
+    timeoutMs: 8000,
+    windSpeedUnit: "kn",
+  },
   paths: {
     noiseTable: "./data/aircraft-noise.json",
     regions: "./data/regions.geojson",
