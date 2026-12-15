@@ -26,14 +26,17 @@ const theme = extract((state) => ({
   dark: state.document.documentElement.classList.contains('dark'),
 }))
 
+/** The route in the hash (`#/method?x=1` → `/method`): the app uses hash history. */
+const hashPath = (hash: string) => hash.replace(/^#/, '').split('?')[0] || '/'
+
 /** The app's main navigation (AppNav), if the shell is on screen. */
 const nav = extract((state) => {
   const menu = state.document.querySelector('nav[aria-label="Main"]')
   if (!menu) return null
   return {
-    path: state.window.location.pathname,
-    current: [...menu.querySelectorAll('a[aria-current="page"]')].map(
-      (a) => a.getAttribute('href') ?? '',
+    path: hashPath(state.window.location.hash),
+    current: [...menu.querySelectorAll('a[aria-current="page"]')].map((a) =>
+      hashPath(a.getAttribute('href') ?? ''),
     ),
   }
 })
@@ -47,26 +50,24 @@ const interactive = extract(
   (state) => state.document.querySelector('a[href], button, input, select, textarea') !== null,
 )
 
-const onDashboard = extract((state) => state.window.location.pathname === '/dashboard')
-
-/** Titles in the dashboard's page list (first column of the table). */
-const listedPages = extract((state) =>
-  [...state.document.querySelectorAll('section[aria-label="Pages"] tbody tr')].map(
-    (row) => row.querySelector('td')?.textContent?.trim() ?? '',
-  ),
+const onNoiseMap = extract(
+  (state) =>
+    state.document.querySelector('nav[aria-label="Main"]') !== null &&
+    hashPath(state.window.location.hash) === '/',
 )
 
-/** The term of the search that produced this state, if the last action was `searchPages`. */
-const searchedFor = extract((state) => {
-  const action = state.lastAction
-  if (action && typeof action === 'object' && 'Custom' in action) {
-    // The types say `args`, but Bombadil 0.8.1 records the arguments as `arguments`.
-    const custom = action.Custom as { name: string; args?: unknown[]; arguments?: unknown[] }
-    const args = custom.arguments ?? custom.args ?? []
-    if (custom.name === 'searchPages') return String(args[0] ?? '')
-  }
-  return null
-})
+/** The dashboard's map and panels, when the noise map screen is shown. */
+const dashboard = extract((state) => ({
+  map: state.document.querySelector('.noise-map .leaflet-container') !== null,
+  statuses: [...state.document.querySelectorAll('section[data-status]')].map(
+    (section) => section.getAttribute('data-status') ?? '',
+  ),
+  sample: state.document.body?.textContent?.includes('Sample data') ?? false,
+  sampleSaid:
+    (state.document.body?.textContent?.includes('Sample aircraft, not live') ?? false) ||
+    (state.document.body?.textContent?.includes('bundled sample') ?? false) ||
+    (state.document.body?.textContent?.includes('Sample forced') ?? false),
+}))
 
 // ---------------------------------------------------------------------------------------------
 // Properties
@@ -92,36 +93,41 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 /** The design board is dev-only (AGENTS.md > The board is dev-only): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
-/** After a search, the list settles on pages whose title contains the term. */
-export const searchFindsMatchingPages = always(() => {
-  const term = searchedFor.current
-  if (term === null) return true
-  const needle = term.trim().toLowerCase()
-  return eventually(() =>
-    listedPages.current.every((title) => title.toLowerCase().includes(needle)),
-  ).within(3, 'seconds')
+/** On the noise map screen, the Leaflet map is on screen (failures stay inside panels). */
+export const mapAlwaysShown = always(() => {
+  if (!onNoiseMap.current) return true
+  return eventually(() => !onNoiseMap.current || dashboard.current.map).within(3, 'seconds')
 })
+
+/** Every panel is in exactly one known state. */
+export const panelsHaveAKnownState = always(() =>
+  dashboard.current.statuses.every((status) =>
+    ['loading', 'error', 'empty', 'ready'].includes(status),
+  ),
+)
+
+/** Whenever sample aircraft are shown, the page says they are not live. */
+export const sampleIsDisclosed = always(
+  () => !dashboard.current.sample || dashboard.current.sampleSaid,
+)
 
 // ---------------------------------------------------------------------------------------------
 // Actions
 
-/** Types a term into the dashboard search and submits it, as a person would. */
-const searchPages = registerCustomAction('searchPages', async (document, _window, term: string) => {
-  const input = document.querySelector<HTMLInputElement>(
-    'section[aria-label="Pages"] input[type="search"]',
-  )
-  const form = input?.form
-  if (!input || !form) return
-  input.value = term
-  input.dispatchEvent(new Event('input', { bubbles: true }))
-  form.requestSubmit()
+/** Turns the opt-in OpenSky polling on or off, as a person would. */
+const togglePolling = registerCustomAction('togglePolling', async (document) => {
+  document
+    .querySelector<HTMLButtonElement>('section[aria-label="Aircraft"] button[role="switch"]')
+    ?.click()
 })
 
-/** Terms from the stub data (src/services/itemsApi.ts), plus ones that match nothing. */
-const SEARCH_TERMS = ['blog', 'Pricing', 'page', '  contact  ', 'zzz', '']
+/** Refreshes the weather from the wind panel. */
+const refreshWeather = registerCustomAction('refreshWeather', async (document) => {
+  document.querySelector<HTMLButtonElement>('button[aria-label="Refresh weather"]')?.click()
+})
 
-const dashboardSearch = actions(() =>
-  onDashboard.current ? SEARCH_TERMS.map((term) => searchPages(term)) : [],
+const dashboardActions = actions(() =>
+  onNoiseMap.current ? [togglePolling(), refreshWeather()] : [],
 )
 
 /**
@@ -130,16 +136,11 @@ const dashboardSearch = actions(() =>
  * would keep reloading it instead of exploring; the default Back action brings it home.
  */
 const openBoardUrl = registerCustomAction('openBoardUrl', async (_document, window) => {
-  window.location.assign('/design-system')
+  window.location.assign('/#/design-system')
 })
 
 const tryTheBoard = actions(() => (nav.current ? [openBoardUrl()] : []))
 
-/**
- * The one exported generator: mostly the default actions (clicks, inputs, scroll,
- * back/forward/reload), now and then a dashboard search, rarely the board's URL, and waiting
- * while the page is still blank.
- */
 /**
  * Waits while nothing is interactive. The first state can be the blank page before Vue mounts
  * (slow CI runners): the default actions then offer one Reload and one Wait and nothing else,
@@ -147,9 +148,14 @@ const tryTheBoard = actions(() => (nav.current ? [openBoardUrl()] : []))
  */
 const waitForApp = actions(() => (interactive.current ? [] : ['Wait']))
 
+/**
+ * The one exported generator: mostly the default actions (clicks, inputs, scroll,
+ * back/forward/reload), now and then polling or a weather refresh, rarely the board's URL, and
+ * waiting while the page is still blank.
+ */
 export const explore = weighted([
   [20, defaultActions],
-  [3, dashboardSearch],
+  [3, dashboardActions],
   [1, tryTheBoard],
   [5, waitForApp],
 ])

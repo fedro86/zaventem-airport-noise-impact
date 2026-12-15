@@ -35,7 +35,8 @@ Supporting folders:
 
 - `src/composables/` — reusable reactive logic (e.g. `useTheme`). Must not import UI layers or the board.
 - `src/stores/` — Pinia stores. Imported **only** by `views/`.
-- `src/services/` — API clients (currently an in-memory stub). Imported **only** by `views/`.
+- `src/services/` — API clients (OpenSky, Open-Meteo, the bundled aircraft sample, `fetchJson` with timeout). Imported **only** by `views/`.
+- `src/domain/` — plain TypeScript with no Vue and no I/O: types, the placeholder noise table, kernel weights and density, the runway hint, geography. May import only `domain/`; every layer, service and the board may import it.
 - `src/design-system/` — the dev-only board (see below).
 - `src/__tests__/` — repository guard tests (board sync, contrast, agent docs). Test-only.
 - `scripts/` — the `npm run new` scaffolder, the one-time `init-project.mjs` and the Claude Code hook (`agent-check.mjs`).
@@ -74,6 +75,7 @@ Keep the `@scaffold:*` marker comments in the tabs, `src/router.ts`, `src/views/
 
 ### The board is dev-only
 
+- The app uses **hash routing** (`/#/method`): the preview host serves `dist/` as static files without rewrites, so path routes would 404 on a deep link. The board is at `/#/design-system`.
 - `/design-system` is registered in `src/router.ts` only when `import.meta.env.DEV` is true, via a lazy `import()`. Production builds strip it.
 - No production file may import from `src/design-system/`. The single allowed reference is that lazy route in `src/router.ts`.
 - The board may import any layer (it is a viewer), but must not import `stores/` or `services/` directly.
@@ -84,7 +86,7 @@ Every rule above is checked by a tool. Each error message names the rule and the
 
 | Rule | Checked by |
 | ---- | ---------- |
-| Layer direction, stores/services only in views, dev-only board, no `vue-router`/`pinia` in pure layers | dependency-cruiser (`.dependency-cruiser.cjs`, `npm run lint:boundaries`) |
+| Layer direction, stores/services only in views, `domain/` stays pure, dev-only board, no `vue-router`/`pinia` in pure layers | dependency-cruiser (`.dependency-cruiser.cjs`, `npm run lint:boundaries`) |
 | No globals (`window`, `fetch`, `localStorage`, ...), `<RouterLink>` or `$route` in pure layers | ESLint (`eslint.config.ts`, `app/pure-layers`) |
 | Tokens only, no raw palette outside foundations | Stylelint (`stylelint.config.mjs`, `npm run lint:styles`) |
 | No raw palette or arbitrary-value utility classes (`bg-red-500`, `p-[13px]`) | ESLint (`app/token-classes`) |
@@ -106,7 +108,7 @@ Node: use the version in `.nvmrc` (dependency-cruiser refuses odd/EOL Node relea
 
 ## Design workflow
 
-- **`/init-design`** (Claude Code skill, once per project): asks only for the package manager and the project name, runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/design-system?tab=setup`). All visual choices are made there, not in the terminal.
+- **`/init-design`** (Claude Code skill, once per project): asks only for the package manager and the project name, runs `scripts/init-project.mjs`, then opens the board's **Setup** tab (`/#/design-system?tab=setup`). All visual choices are made there, not in the terminal.
 - **Setup tab**: primary, secondary and accent colors (with harmony suggestions), neutral tint, status colors, typography (curated font pairings with the reason they work, separate heading / body / code fonts, heading weight and letter-spacing, body size, scale and line height, with live advice on the choice), radius, density, shadows. Each color, status colors included, becomes a 50–950 scale in OKLCH (`src/design-system/setup/`) with the chosen color at 500; grays carry a hint of hue (rich blacks) and shadows are tinted with the darkest neutral. The label color on each fill (`--color-on-*`) and the step used for colored text (`--color-*-text`) are picked for contrast. The Nuxt UI components and the palettes preview live in both themes with a contrast table, and Save writes only the touched groups into `src/foundations/` (`tokens.css`, `typography.css`, and the `--color-on-*` / `--color-*-text` values of `themes.css`) through the dev-server plugin. Web fonts are self-hosted Fontsource packages from the catalogue in `src/design-system/setup/fonts.ts`: the preview loads them from a CDN, and saving the fonts installs the packages with the project's package manager and rewrites the imports in `src/foundations/fonts.css` (nothing is written if the install fails).
 - **`/modify-design <request>`** (Claude Code skill): plain-language adjustments, made on tokens first, then `check`.
 - **`/design-ui <request>`** (Claude Code skill): design and build a new screen or block (a home page, a logo, a user menu) with a distinct look inside the system: a plan mapped to tokens and layers first, Nuxt UI first, scaffolded units, board in sync, screenshots in both themes, then `check`. Whole-system changes go through `/modify-design`.
@@ -117,7 +119,7 @@ The Setup tab only changes values of tokens that already exist. New tokens are a
 ## Commands
 
 ```sh
-npm run dev            # Vite dev server; board at http://localhost:5173/design-system
+npm run dev            # Vite dev server; board at http://localhost:5173/#/design-system
 npm run build          # vue-tsc + production build
 npm run new -- <kind> <Name>   # scaffold component | pattern | layout | view, wired into the board
 npm run format         # Prettier --write
@@ -133,6 +135,7 @@ npm run test:ui        # build + vite preview + Bombadil, 2 min (flags: --time-l
 - Use the `@/` alias for imports from `src/`. Relative imports are fine inside `src/design-system/`.
 - `<script setup lang="ts">` in every SFC. Type props with `defineProps<...>()` and events with `defineEmits<...>()`.
 - Export variant/tone types from our own components (`export type StatCardVariant = ...`) so mocks can reuse them; for Nuxt UI use its prop types (`import type { ButtonProps } from '@nuxt/ui'`).
+- Tests never reach the network: `src/__tests__/no-network.ts` (a Vitest setup file) makes `fetch` refuse every request. Stub it per test (`vi.stubGlobal('fetch', ...)`) or pass `fetchImpl` to a service; recorded payloads live in `src/__tests__/fixtures/`.
 - Component and pattern tests sit next to the file (`SearchBar.test.ts`), start with `// @vitest-environment happy-dom`, mount with `@vue/test-utils` and assert on props, slots and emitted events — see `SearchBar.test.ts`.
 - Formatting is Prettier's job (`.prettierrc.json`); ESLint is for correctness only. Markdown is not auto-formatted.
 - Repository layout: the Vue app lives at the repo root (`src/`), not in `frontend/src/` as in the original spec; see README.

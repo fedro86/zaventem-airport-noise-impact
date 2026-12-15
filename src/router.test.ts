@@ -15,7 +15,7 @@ describe('buildRoutes', () => {
 
   it('always registers the app views', () => {
     for (const isDev of [true, false]) {
-      expect(paths(isDev)).toEqual(expect.arrayContaining(['/', '/settings']))
+      expect(paths(isDev)).toEqual(expect.arrayContaining(['/', '/method']))
     }
   })
 })

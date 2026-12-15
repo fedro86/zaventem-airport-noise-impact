@@ -13,6 +13,8 @@ import {
   sizeTokens,
   referenceTokens,
   themes,
+  noiseRamp,
+  mapColors,
 } from '../mocks/foundations'
 
 // Resolved values of the reference tokens (the board is dev-only, so it may read the DOM).
@@ -66,6 +68,26 @@ const GUIDELINES = [
         step every token points to and the contrast of the text it carries (AA needs 4.5).
       </p>
       <SemanticColors />
+    </section>
+
+    <section class="ds-section">
+      <h2>Map and noise</h2>
+      <p class="ds-muted">
+        The noise field ramp, faint (pale amber) to strong (dark red), and the map parts: dashed
+        reference edges, the map background, aircraft and their outline. Same in both themes.
+      </p>
+      <div class="noise-ramp">
+        <span v-for="token in noiseRamp" :key="token" class="noise-ramp__step">
+          <span class="noise-ramp__swatch" :style="{ background: `var(${token})` }" />
+          <code>{{ token }}</code>
+        </span>
+      </div>
+      <div class="ds-row">
+        <span v-for="token in mapColors" :key="token" class="noise-ramp__step">
+          <span class="noise-ramp__swatch" :style="{ background: `var(${token})` }" />
+          <code>{{ token }}</code>
+        </span>
+      </div>
     </section>
 
     <section class="ds-section">
@@ -173,6 +195,25 @@ const GUIDELINES = [
 </template>
 
 <style scoped>
+.noise-ramp {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.noise-ramp__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+.noise-ramp__swatch {
+  display: block;
+  min-width: 96px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
 .families {
   margin-top: var(--space-3);
   display: grid;

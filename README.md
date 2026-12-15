@@ -1,4 +1,40 @@
-# almost-a-cms
+# Zaventem aircraft noise
+
+A dark, map-first dashboard of aircraft noise around Brussels Airport (EBBR / Zaventem). Static
+site, no backend, no API key.
+
+- **Map**: Leaflet on the Esri dark gray canvas, centred on the airport, with the
+  Brussels-Capital Region and the Flemish airport belt as faint dashed reference edges
+  (approximate, hand-traced outlines).
+- **Noise layer**: a Gaussian kernel density field. Each aircraft adds kernels at its position and
+  on a short stretch of its track (recorded for the sample, projected back from speed, heading
+  and climb rate for live positions: same code). The weight rises with a placeholder dB(A) level
+  and falls with altitude; the colour runs from pale amber to dark red. It is a **relative field,
+  not a regulatory contour**, and the levels (`src/domain/noise.ts`, by ADS-B emitter category and
+  ICAO type) are **placeholders, not measurements**. The page says both.
+- **Aircraft**: OpenSky Network `states/all` for a window around Brussels, once on load and every
+  30 s when polling is turned on. If OpenSky cannot be reached, the page says so and shows a
+  bundled sample; `?sample=1` forces the sample.
+- **Wind**: Open-Meteo (knots): current wind with a compass, gust, sky and model time; the next
+  three local days; and a wind-only runway hint (25 toward Brussels, 07 toward the eastern
+  Flemish belt, 01/19 the cross runway). Refresh on demand.
+- **Resilience**: every panel has loading, error, empty and ready states; failures stay in their
+  panel and the map keeps working. Works from 390 px wide.
+- **Routes**: hash routing (`/#/`, `/#/method`), because the preview host serves `dist/` without
+  rewrite rules.
+
+Code: `src/domain/` (pure model: noise table, kernels, density, runway hint), `src/services/`
+(OpenSky, Open-Meteo, sample), `src/components/NoiseMap.vue`, the panels in `src/patterns/`, the
+wiring in `src/views/NoiseMapView.vue`. Tests mock `fetch` and never reach the network.
+
+> Known limit: OpenSky answers browsers only from its own origin (CORS), so from any other
+> domain the live request fails and the sample is shown, with that notice.
+
+The project is built on the almost-a-cms template, described below.
+
+---
+
+## almost-a-cms
 
 A design system maintained by agents.
 
@@ -18,10 +54,11 @@ This is the first step of the project; the plan is to share it later as an open-
 | 2 | **Components** | `src/components/` | Nuxt UI (`UButton`, `UInput`, ...) is used directly in every layer; this folder holds only our own components, for what Nuxt UI lacks. |
 | 3 | **Patterns** | `src/patterns/` | Composed UX blocks: `SearchBar`, `EmptyState`, `AppNav`, `UserMenu`, `ContentMosaic`, `ThemePicker`. |
 | 4 | **Layouts** | `src/layouts/` | Page skeletons built only with `<slot>`: `AppShellLayout` (on Nuxt UI's dashboard components), `AuthLayout`. |
-| 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav, theme) with `DashboardView` and `SettingsView` as children. |
+| 5 | **Views** | `src/views/` | Routed screens that wire real data: `ShellView` (parent: header, nav) with `NoiseMapView` and `MethodView` as children. |
 
-Supporting folders: `src/composables/` (`useTheme`), `src/stores/` (a tiny Pinia store),
-`src/services/` (a stub API client, no network), and `src/design-system/` (the dev-only board).
+Supporting folders: `src/composables/` (`useTheme`), `src/stores/` (empty for now),
+`src/services/` (API clients), `src/domain/` (pure TypeScript model) and `src/design-system/` (the
+dev-only board).
 
 ```text
 src/
@@ -34,14 +71,15 @@ src/
 ├── components/             # our own components, for what Nuxt UI lacks (AppLogo, LayerStack, ContentTile)
 ├── patterns/               # SearchBar.vue, EmptyState.vue, AppNav.vue
 ├── layouts/                # AppShellLayout.vue, AuthLayout.vue
-├── views/                  # ShellView.vue, DashboardView.vue, SettingsView.vue
+├── views/                  # ShellView.vue, NoiseMapView.vue, MethodView.vue
 ├── design-system/          # DEV ONLY
 │   ├── DesignSystemView.vue
 │   ├── mocks/
 │   └── tabs/               # Foundations, Components, Patterns, Layouts, Views
 ├── composables/            # useTheme.ts
-├── stores/                 # settings.ts (used only by views)
-└── services/               # itemsApi.ts (used only by views)
+├── stores/                 # (empty; used only by views)
+├── domain/                 # pure model: noise, kde, runway, weather, geo
+└── services/               # opensky.ts, openMeteo.ts, sampleTraffic.ts (used only by views)
 ```
 
 ## Architectural rules
@@ -62,7 +100,7 @@ would read that instead (a guard test refuses one).
 
 ## The `/design-system` board
 
-Run `npm run dev` and open <http://localhost:5173/design-system>. It has six tabs:
+Run `npm run dev` and open <http://localhost:5173/#/design-system>. It has six tabs:
 
 - **Foundations:** palette scales (each step with its hex and readable label color), semantic colors, typography scale, spacing, radii, shadows, light/dark themes.
 - **Components:** every base component with its variants and states (default, disabled, error, ...).
@@ -103,7 +141,7 @@ Requires Node 22, 24 or ≥ 26 (see `.nvmrc`); dependency-cruiser does not run o
 3. Later, adjust with **`/modify-design <what to change>`**, or reopen the Setup tab.
 4. Design new screens and blocks with **`/design-ui <what to build>`**: it plans on your tokens and layers, builds with Nuxt UI and keeps the board in sync.
 
-Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, then `pnpm run dev` and open `/design-system?tab=setup`.
+Without Claude Code: `node scripts/init-project.mjs --name my-app --pm pnpm`, then `pnpm run dev` and open `/#/design-system?tab=setup`.
 
 ## Harness for agents
 

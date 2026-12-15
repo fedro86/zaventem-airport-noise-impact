@@ -9,29 +9,32 @@ export const shellViews = [
   {
     name: 'ShellView',
     description:
-      'Parent route of every screen: AppShellLayout + AppLogo + AppNav + theme toggle + UserMenu, wired to the router and the settings store.',
+      'Parent route of every screen: AppShellLayout + brand + AppNav (Noise map, Method), wired to the router; forces the dark theme.',
   },
 ]
 
-/** Routed screens, previewed in an iframe. */
-export const viewPreviews = [
+export interface ViewPreview {
+  name: string
+  path: string
+  description: string
+  /** Page query string for the preview iframe (e.g. `?sample=1`). */
+  query?: string
+}
+
+/** Routed screens, previewed in an iframe (hash routes: the src is the query, `#`, the path). */
+export const viewPreviews: ViewPreview[] = [
   {
-    name: 'HomeView',
+    name: 'NoiseMapView',
     path: '/',
     description:
-      'Start page: LayerStack, UButton links to the board (dev only) and the next steps, inside ShellView.',
+      'The dashboard: MapDashboardLayout with NoiseMap (kernel field, aircraft, reference edges), WindNowPanel, ForecastPanel, TrafficPanel, NoiseLegend and NoiseLevelTable, fed by Open-Meteo and OpenSky (or the sample). The preview forces the sample (?sample=1) but still calls Open-Meteo.',
+    query: '?sample=1',
   },
   {
-    name: 'DashboardView',
-    path: '/dashboard',
+    name: 'MethodView',
+    path: '/method',
     description:
-      'Content overview: ContentMosaic filtering a UTable of pages (ContentTile status, last edit), SearchBar and EmptyState, fed by the stub items API.',
-  },
-  {
-    name: 'SettingsView',
-    path: '/settings',
-    description:
-      'Profile (live UAvatar, UFormField + UInput, save or discard), Appearance (ThemePicker on useTheme) and Notifications (USwitch with descriptions), fed by the settings store.',
+      'How the field is built and what it is not: kernel, placeholder levels (NoiseLevelTable), data sources and the runway rule.',
   },
   // @scaffold:views (keep this marker: `npm run new -- view` adds entries above it)
 ]

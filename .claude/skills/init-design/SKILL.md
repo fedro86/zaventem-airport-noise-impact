@@ -47,13 +47,13 @@ Start the dev server in the background, opening the page directly:
 
 | pm   | command |
 | ---- | ------- |
-| npm  | `npx vite --open "/design-system?tab=setup"` |
-| pnpm | `pnpm exec vite --open "/design-system?tab=setup"` |
-| yarn | `yarn vite --open "/design-system?tab=setup"` |
-| bun  | `bunx vite --open "/design-system?tab=setup"` |
+| npm  | `npx vite --open "/#/design-system?tab=setup"` |
+| pnpm | `pnpm exec vite --open "/#/design-system?tab=setup"` |
+| yarn | `yarn vite --open "/#/design-system?tab=setup"` |
+| bun  | `bunx vite --open "/#/design-system?tab=setup"` |
 
 Read the URL it prints (the port may not be 5173) and give the user the full link to
-`/design-system?tab=setup`. Tell them, in two or three lines:
+`/#/design-system?tab=setup`. Tell them, in two or three lines:
 
 - choose the foundations on the left, the Nuxt UI components on the right update live in both
   themes;

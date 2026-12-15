@@ -22,6 +22,7 @@ const LAYER = {
   composables: `${SRC}composables/`,
   stores: `${SRC}stores/`,
   services: `${SRC}services/`,
+  domain: `${SRC}domain/`,
 }
 const TEST_FILES = '\\.(test|spec)\\.ts$'
 
@@ -137,6 +138,15 @@ module.exports = {
     },
 
     // ── 3. The /design-system board is dev-only ─────────────────────────────
+    {
+      name: 'domain-is-pure',
+      severity: 'error',
+      comment:
+        'domain/ holds plain TypeScript (types, tables, math): no Vue, no I/O. It may import only ' +
+        'other domain/ modules, so every layer and service can use it.',
+      from: { path: LAYER.domain, pathNot: TEST_FILES },
+      to: { path: [SRC, '(^|/)node_modules/'], pathNot: LAYER.domain },
+    },
     {
       name: 'design-system-is-dev-only',
       severity: 'error',

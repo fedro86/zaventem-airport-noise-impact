@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 /**
  * Builds the route table.
@@ -20,13 +20,8 @@ export function buildRoutes(isDev: boolean): RouteRecordRaw[] {
       path: '/',
       component: () => import('@/views/ShellView.vue'),
       children: [
-        { path: '', name: 'home', component: () => import('@/views/HomeView.vue') },
-        {
-          path: 'dashboard',
-          name: 'dashboard',
-          component: () => import('@/views/DashboardView.vue'),
-        },
-        { path: 'settings', name: 'settings', component: () => import('@/views/SettingsView.vue') },
+        { path: '', name: 'home', component: () => import('@/views/NoiseMapView.vue') },
+        { path: 'method', name: 'method', component: () => import('@/views/MethodView.vue') },
         // @scaffold:routes (keep this marker: `npm run new -- view` adds child routes above it)
       ],
     },
@@ -42,9 +37,13 @@ export function buildRoutes(isDev: boolean): RouteRecordRaw[] {
   return routes
 }
 
+/**
+ * Hash history (`/#/method`): the preview host serves `dist/` as static files with no rewrite
+ * rules, so a deep link to a path route would 404. Every URL loads index.html.
+ */
 export function createAppRouter() {
   return createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
+    history: createWebHashHistory(import.meta.env.BASE_URL),
     routes: buildRoutes(import.meta.env.DEV),
   })
 }

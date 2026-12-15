@@ -7,9 +7,10 @@ import { shellViews, viewPreviews } from '../mocks/views'
     <section class="ds-section">
       <h2>Views</h2>
       <p class="ds-muted">
-        Views are the only layer wired to stores and services. Here they run against the local stub
-        API and default store state (no backend). Each preview is an iframe of the real route, so
-        layouts and media queries behave as in the app; drag the corner to resize.
+        Views are the only layer wired to stores and services. Here they run against the real
+        services (Open-Meteo; OpenSky is replaced by the bundled sample). Each preview is an iframe
+        of the real route, so layouts and media queries behave as in the app; drag the corner to
+        resize.
       </p>
     </section>
 
@@ -29,7 +30,7 @@ import { shellViews, viewPreviews } from '../mocks/views'
       <p class="ds-muted">{{ view.description }}</p>
       <iframe
         class="ds-frame preview"
-        :src="view.path"
+        :src="`${view.query ?? ''}#${view.path}`"
         :title="`${view.name} preview`"
         loading="lazy"
       />
@@ -41,7 +42,7 @@ import { shellViews, viewPreviews } from '../mocks/views'
 .preview {
   display: block;
   width: 100%;
-  height: 420px;
+  height: 560px;
   background: var(--color-bg);
 }
 </style>

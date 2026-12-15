@@ -14,6 +14,8 @@ export default mergeConfig(
         },
       },
       exclude: [...configDefaults.exclude],
+      // Tests never reach the network: fetch refuses every request unless a test mocks it.
+      setupFiles: ['src/__tests__/no-network.ts'],
       root: fileURLToPath(new URL('./', import.meta.url)),
     },
   }),

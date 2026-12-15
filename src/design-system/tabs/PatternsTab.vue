@@ -12,6 +12,20 @@ import type { MosaicStatus } from '@/patterns/ContentMosaic.vue'
 import ThemePicker from '@/patterns/ThemePicker.vue'
 import { mockThemeChoices } from '../mocks/patterns'
 import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
+import WindNowPanel from '@/patterns/WindNowPanel.vue'
+import ForecastPanel from '@/patterns/ForecastPanel.vue'
+import TrafficPanel from '@/patterns/TrafficPanel.vue'
+import NoiseLegend from '@/patterns/NoiseLegend.vue'
+import NoiseLevelTable from '@/patterns/NoiseLevelTable.vue'
+import {
+  mockWind,
+  mockEastWind,
+  mockPartialWind,
+  mockDays,
+  mockTrafficRows,
+  mockLevelCategories,
+  mockLevelTypes,
+} from '../mocks/patterns'
 // @scaffold:imports
 
 const query = ref('')
@@ -19,6 +33,7 @@ const submitted = ref('')
 const log = ref<string[]>([])
 const mosaicFilter = ref<MosaicStatus | null>(null)
 const themeChoice = ref<ThemeChoice>('light')
+const polling = ref(false)
 const activeNav = ref(mockNavItems[0]?.id ?? '')
 const navItems = computed(() =>
   mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
@@ -167,6 +182,114 @@ function onAction() {
         />
       </div>
     </section>
+    <section class="ds-section">
+      <h2>WindNowPanel</h2>
+      <p class="ds-muted">
+        Current wind on PanelFrame: compass, speed, direction, gust, sky, model time and the
+        wind-only runway hint. Emits <code>refresh</code> (header button and error retry). Ready
+        with a south-west wind (25), an east wind (07), a partial payload, then loading, error,
+        empty.
+      </p>
+      <div class="ds-grid noise-grid">
+        <WindNowPanel status="ready" :wind="mockWind" @refresh="log.unshift('refresh()')" />
+        <WindNowPanel status="ready" :wind="mockEastWind" refreshing />
+        <WindNowPanel status="ready" :wind="mockPartialWind" />
+        <WindNowPanel status="loading" :wind="null" />
+        <WindNowPanel
+          status="error"
+          :wind="null"
+          error-message="No answer after 10 s."
+          @refresh="log.unshift('refresh() from error')"
+        />
+        <WindNowPanel status="empty" :wind="null" />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>ForecastPanel</h2>
+      <p class="ds-muted">
+        The next three local days: weekday, dominant wind (small compass), max wind and gust, sky,
+        rain, runway tag (hover for the reason). The third day has no data. Then loading, error
+        (emits <code>retry</code>) and empty.
+      </p>
+      <div class="ds-grid noise-grid">
+        <ForecastPanel status="ready" :days="mockDays" />
+        <ForecastPanel status="loading" :days="[]" />
+        <ForecastPanel
+          status="error"
+          :days="[]"
+          error-message="HTTP 502 Bad Gateway"
+          @retry="log.unshift('retry()')"
+        />
+        <ForecastPanel status="empty" :days="[]" />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>TrafficPanel</h2>
+      <p class="ds-muted">
+        Source badge (live or sample), count and time, the aircraft weighing most, the sample
+        notice, and the opt-in polling switch (<code>v-model:polling</code>, now
+        <code>{{ polling }}</code>). Live; sample after an OpenSky failure; sample forced (switch
+        disabled); then loading, empty, error.
+      </p>
+      <div class="ds-grid noise-grid">
+        <TrafficPanel
+          v-model:polling="polling"
+          status="ready"
+          source="live"
+          :count="23"
+          :updated-at="1797372643"
+          :rows="mockTrafficRows"
+          @refresh="log.unshift('refresh()')"
+        />
+        <TrafficPanel
+          status="ready"
+          source="sample"
+          notice="OpenSky could not be reached (Network error: Failed to fetch). Showing a bundled sample of aircraft instead."
+          :count="11"
+          :updated-at="1797372643"
+          :rows="mockTrafficRows"
+        />
+        <TrafficPanel
+          status="ready"
+          source="sample"
+          notice="Sample forced by ?sample=1: OpenSky is not queried."
+          :count="11"
+          :rows="mockTrafficRows.slice(0, 1)"
+          polling-disabled
+        />
+        <TrafficPanel status="loading" :source="null" />
+        <TrafficPanel status="empty" source="live" :updated-at="1797372643" />
+        <TrafficPanel
+          status="error"
+          :source="null"
+          error-message="The response is not valid JSON."
+        />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>NoiseLegend</h2>
+      <p class="ds-muted">
+        The noise ramp with its disclaimer, then <code>compact</code> (map overlay).
+      </p>
+      <div class="ds-grid noise-grid">
+        <div class="ds-card"><NoiseLegend /></div>
+        <div class="ds-card"><NoiseLegend compact /></div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>NoiseLevelTable</h2>
+      <p class="ds-muted">
+        Placeholder dB(A) by ADS-B category and ICAO type, with the "not measurements" warning. A
+        dash: not a noise source.
+      </p>
+      <div class="ds-card">
+        <NoiseLevelTable :categories="mockLevelCategories" :types="mockLevelTypes" />
+      </div>
+    </section>
     <!-- @scaffold:sections -->
 
     <section class="ds-section">
@@ -181,6 +304,10 @@ function onAction() {
 .results {
   margin: var(--space-3) 0 0;
   padding-left: var(--space-6);
+}
+.noise-grid {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-items: start;
 }
 .empty-grid {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

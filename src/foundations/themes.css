@@ -43,6 +43,19 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* Map and noise (same in both themes: the base map is always the dark canvas).
+     The noise ramp runs from faint (pale amber) to peak (dark red). */
+  --color-noise-faint: var(--color-warning-100);
+  --color-noise-low: var(--color-warning-300);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-high: var(--color-danger-600);
+  --color-noise-peak: var(--color-danger-900);
+  /* Faint dashed reference edges (Brussels region, airport belt). */
+  --color-map-edge: var(--color-neutral-300);
+  /* Behind the map tiles while they load. */
+  --color-map-bg: var(--color-neutral-900);
+  --color-aircraft: var(--color-neutral-50);
+  --color-aircraft-outline: var(--color-neutral-950);
 }
 
 [data-theme='dark'] {

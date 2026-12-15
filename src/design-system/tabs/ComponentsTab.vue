@@ -18,6 +18,18 @@ import { appLogoSizes, mockLayers, mockAvatars, mockDropdownItems } from '../moc
 import LayerStack from '@/components/LayerStack.vue'
 import ContentTile from '@/components/ContentTile.vue'
 import { contentTileSizes, contentTileStates } from '../mocks/components'
+import PanelFrame from '@/components/PanelFrame.vue'
+import WindCompass from '@/components/WindCompass.vue'
+import NoiseMap from '@/components/NoiseMap.vue'
+import {
+  panelStatuses,
+  windCompassSizes,
+  windDirections,
+  mockMapCenter,
+  mockMapMarkers,
+  mockMapSources,
+} from '../mocks/components'
+import { REFERENCE_EDGES } from '@/domain/regions'
 // @scaffold:imports
 
 const clicks = ref(0)
@@ -149,7 +161,111 @@ const on = ref(true)
       </div>
     </section>
 
+    <section class="ds-section">
+      <h2>USkeleton</h2>
+      <p class="ds-muted">Loading placeholders (PanelFrame's loading state).</p>
+      <div class="ds-stack">
+        <USkeleton class="h-8 w-48" />
+        <USkeleton class="h-4 w-full" />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>UAlert</h2>
+      <p class="ds-muted">
+        Error inside a panel (error, soft, with a retry action) and the sample-data notice (warning,
+        subtle).
+      </p>
+      <div class="ds-stack">
+        <UAlert
+          color="error"
+          variant="soft"
+          icon="i-lucide-triangle-alert"
+          title="Weather unavailable"
+          description="No answer after 10 s."
+          :actions="[{ label: 'Retry', color: 'error', variant: 'outline', size: 'xs' }]"
+        />
+        <UAlert
+          color="warning"
+          variant="subtle"
+          icon="i-lucide-info"
+          description="OpenSky could not be reached. Showing a bundled sample of aircraft instead."
+        />
+      </div>
+    </section>
+
     <h2 class="ds-section">Our components</h2>
+
+    <section class="ds-section">
+      <h2>PanelFrame</h2>
+      <p class="ds-muted">
+        Every dashboard panel: a header (title, icon, actions) and one state out of
+        <code>loading</code>, <code>error</code> (with retry), <code>empty</code> and
+        <code>ready</code> (default slot), plus a footer.
+      </p>
+      <div class="ds-grid components-tab__panels">
+        <PanelFrame
+          v-for="status in panelStatuses"
+          :key="status"
+          :title="`Panel · ${status}`"
+          icon="i-lucide-square"
+          :status="status"
+          error-message="HTTP 503 Service Unavailable"
+          empty-message="Nothing in the window."
+        >
+          <template #actions
+            ><UButton size="xs" variant="ghost" color="neutral">Action</UButton></template
+          >
+          <p>Ready content.</p>
+          <template #footer>Footer note.</template>
+        </PanelFrame>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>WindCompass</h2>
+      <p class="ds-muted">
+        The needle's head points to where the wind comes from. North, south-west, east, then unknown
+        (no needle); <code>lg</code> with cardinals, <code>sm</code> for forecast rows.
+      </p>
+      <div v-for="size in windCompassSizes" :key="size" class="ds-row">
+        <WindCompass
+          v-for="(deg, i) in windDirections"
+          :key="i"
+          :direction-deg="deg"
+          :size="size"
+        />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>NoiseMap</h2>
+      <p class="ds-muted">
+        Leaflet on the Esri dark gray canvas, the dashed reference edges, the kernel density field
+        and aircraft markers (hover for the tooltip). First: three mock aircraft. Second: no
+        aircraft (map only).
+      </p>
+      <div class="ds-grid components-tab__maps">
+        <div class="components-tab__map">
+          <NoiseMap
+            :center="mockMapCenter"
+            :sources="mockMapSources"
+            :markers="mockMapMarkers"
+            :edges="REFERENCE_EDGES"
+            :airport="mockMapCenter"
+          />
+        </div>
+        <div class="components-tab__map">
+          <NoiseMap
+            :center="mockMapCenter"
+            :zoom="10"
+            :sources="[]"
+            :markers="[]"
+            :edges="REFERENCE_EDGES"
+          />
+        </div>
+      </div>
+    </section>
 
     <section class="ds-section">
       <h2>AppLogo</h2>
@@ -204,6 +320,15 @@ const on = ref(true)
 }
 .components-tab__menu {
   max-width: var(--size-sidebar);
+}
+.components-tab__panels {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.components-tab__maps {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.components-tab__map {
+  height: 360px;
 }
 .components-tab__inputs {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

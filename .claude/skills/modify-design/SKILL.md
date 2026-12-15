@@ -36,7 +36,7 @@ Follow `AGENTS.md`. In short:
 2. **Choose the path**:
    - Broad visual changes (a new brand color, another font, a whole new palette, overall
      density): suggest the board's Setup page, which derives the shades and shows contrast
-     live. Start the dev server in the background (`<exec> vite --open "/design-system?tab=setup"`,
+     live. Start the dev server in the background (`<exec> vite --open "/#/design-system?tab=setup"`,
      where `<exec>` is `npx`, `pnpm exec`, `yarn` or `bunx`) and give the link. If the user
      prefers you to do it, go on with the next path.
    - Targeted changes: edit the token values yourself. For a palette color, keep its steps
@@ -46,5 +46,5 @@ Follow `AGENTS.md`. In short:
 4. **Verify** with `<pm> run check` (the package manager from `packageManager` in
    `package.json`, or npm). If the contrast test fails, adjust the values and run it again; if
    the request itself can't be met at AA, say so and propose the closest readable option.
-5. **Show**: tell the user where to look (`/design-system`, Foundations tab and the tab of any
+5. **Show**: tell the user where to look (`/#/design-system`, Foundations tab and the tab of any
    component you touched) and summarize `git diff --stat`. Don't commit unless they ask.

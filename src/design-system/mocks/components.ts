@@ -85,3 +85,60 @@ export const contentTileStates: { state: ContentTileState; meaning: string }[] =
   { state: 'faded', meaning: 'faded (archived)' },
 ]
 export const contentTileSizes: ContentTileSize[] = ['sm', 'md', 'lg']
+
+// ---------------------------------------------------------------------------------------------
+// Noise dashboard components (PanelFrame, WindCompass, NoiseMap)
+
+import type { PanelStatus } from '@/components/PanelFrame.vue'
+import type { WindCompassSize } from '@/components/WindCompass.vue'
+import type { MapMarker } from '@/components/NoiseMap.vue'
+import type { Aircraft } from '@/domain/aircraft'
+import { EBBR } from '@/domain/geo'
+import { noiseSources } from '@/domain/noise'
+
+export const panelStatuses: PanelStatus[] = ['loading', 'error', 'empty', 'ready']
+
+export const windCompassSizes: WindCompassSize[] = ['lg', 'sm']
+/** From the north, the south-west (the usual Brussels wind), the east, and unknown. */
+export const windDirections: (number | null)[] = [0, 225, 90, null]
+
+const plane = (
+  icao24: string,
+  callsign: string,
+  lat: number,
+  lon: number,
+  altitudeM: number,
+  typeCode: string,
+  trackDeg = 245,
+): Aircraft => ({
+  icao24,
+  callsign,
+  originCountry: 'Belgium',
+  lat,
+  lon,
+  altitudeM,
+  onGround: altitudeM === 0,
+  velocityMs: 80,
+  trackDeg,
+  verticalRateMs: 8,
+  category: 4,
+  typeCode,
+  positionTime: 1_797_372_643,
+})
+
+/** A departure toward Brussels, an arrival from the east and a taxiing aircraft. */
+export const mockMapAircraft: Aircraft[] = [
+  plane('a1', 'DEP1', 50.882, 4.43, 450, 'A320'),
+  plane('a2', 'ARR1', 50.915, 4.6, 520, 'B77W'),
+  plane('a3', 'TAXI', 50.904, 4.479, 0, 'A319', 65),
+]
+export const mockMapSources = noiseSources(mockMapAircraft)
+export const mockMapMarkers: MapMarker[] = mockMapAircraft.map((a) => ({
+  id: a.icao24,
+  lat: a.lat,
+  lon: a.lon,
+  headingDeg: a.trackDeg,
+  onGround: a.onGround,
+  label: `${a.callsign} · ${a.altitudeM} m`,
+}))
+export const mockMapCenter = EBBR
