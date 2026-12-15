@@ -1,58 +1,21 @@
-# Vue Starter Template
+# EBBR Zaventem — Aircraft Noise Impact Dashboard
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+A dark, map-first dashboard for visualizing relative aircraft noise exposure around Brussels Airport (EBBR / Zaventem).
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+## Features
 
-- [Live demo](https://starter-vue-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/vue)
+- **Esri Dark Gray Canvas Map (Leaflet)**: Centered on EBBR with faint dashed approximate reference boundaries for the Brussels-Capital Region and Flemish airport belt (geographic context only) and EBBR runway geometry (`25R/07L`, `25L/07R`, `01/19`).
+- **Gaussian Kernel Density Field**: Custom canvas overlay weighted by aircraft placeholder dB(A) levels and attenuated with altitude. Each aircraft contributes its current position and a short trailing track stretch through the same pipeline for both bundled sample tracks and live OpenSky positions. Colour runs from dark red near the airport to pale amber as it fades. This is a relative field, not a regulatory noise contour.
+- **Placeholder dB(A) Reference Table**: Lookup table for common ICAO aircraft type codes and OpenSky ADS-B emitter categories (explicitly labeled as placeholders, not acoustic measurements).
+- **OpenSky Network Client**: Queries `/api/states/all` for the Brussels study window (`extended=1`). Live 30-second polling is opt-in (off by default). Automatically falls back to bundled EBBR sample traffic when OpenSky is unreachable; `?sample=1` forces sample mode.
+- **EBBR Wind & 3-Day Forecast (Open-Meteo)**: Current wind speed/gust (knots), direction with a compass needle pointing to where the wind comes from, sky condition, observation time, next 3 local days (excluding today), and a wind-only runway hint (`25` vs `07` vs cross runway `01/19`).
 
-<a href="https://starter-vue-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-    <img alt="Vue Starter Template" src="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-  </picture>
-</a>
-
-> The starter template for Nuxt is on https://github.com/nuxt-ui-templates/starter.
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- --no-modules -t ui-vue
-```
-
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter-vue&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter-vue&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fvue%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-vue-template.nuxt.dev%2F&demo-title=Vue%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
-
-## Setup
-
-Make sure to install the dependencies:
+## Commands
 
 ```bash
-pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:5173`:
-
-```bash
-pnpm dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-pnpm build
-```
-
-Locally preview production build:
-
-```bash
-pnpm preview
+npm ci
+npm run dev       # local dev server
+npm run check     # lint + typecheck + unit/component tests
+npm run build     # production static bundle in dist/
+npm run preview   # preview dist/ locally
 ```
