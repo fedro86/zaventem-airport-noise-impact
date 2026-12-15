@@ -1,0 +1,67 @@
+/*
+ * FOUNDATIONS — Nuxt UI bridge (layer 1).
+ * Loads Tailwind and Nuxt UI, then points Nuxt UI's theme variables at our tokens, so the
+ * foundations (and the board's Setup tab) stay the single source of truth for the look.
+ * Imported last in src/main.ts. Change tokens, not this mapping, to change the look.
+ *
+ * Tailwind shares token names with us (--font-sans, --text-sm, --radius-md, --shadow-md, ...):
+ * ours are not in a cascade layer, so they win over Tailwind's and its utilities use them too.
+ */
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+/* Label and text colors as Tailwind utilities (text-on-accent, text-success-text, ...), used by
+   the buttons and badges in vite.config.ts. `inline` makes the utilities read our themed tokens directly. */
+/* vite.config.ts builds these class names, so Tailwind can't find them in the sources: list them. */
+@source inline('text-on-{secondary,accent,success,warning,danger}');
+@source inline('text-{primary,secondary,accent,success,warning,danger}-text');
+
+@theme inline {
+  --color-on-primary: var(--color-on-primary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-on-accent: var(--color-on-accent);
+  --color-on-success: var(--color-on-success);
+  --color-on-warning: var(--color-on-warning);
+  --color-on-danger: var(--color-on-danger);
+  --color-primary-text: var(--color-primary-text);
+  --color-secondary-text: var(--color-secondary-text);
+  --color-accent-text: var(--color-accent-text);
+  --color-success-text: var(--color-success-text);
+  --color-warning-text: var(--color-warning-text);
+  --color-danger-text: var(--color-danger-text);
+}
+
+/* [data-theme] too: themed sub-trees (board previews) re-resolve the mapping. */
+:root,
+[data-theme] {
+  --ui-primary: var(--color-primary);
+  --ui-secondary: var(--color-secondary);
+  --ui-accent: var(--color-accent);
+  --ui-success: var(--color-success);
+  --ui-warning: var(--color-warning);
+  --ui-error: var(--color-danger);
+
+  --ui-bg: var(--color-bg);
+  --ui-bg-muted: var(--color-surface);
+  --ui-bg-elevated: var(--color-surface);
+  --ui-bg-accented: var(--color-border);
+  --ui-bg-inverted: var(--color-text);
+
+  --ui-text: var(--color-text);
+  --ui-text-highlighted: var(--color-text);
+  --ui-text-toned: var(--color-text);
+  --ui-text-muted: var(--color-text-muted);
+  --ui-text-dimmed: var(--color-text-muted);
+  /* Label color on solid buttons and badges. */
+  --ui-text-inverted: var(--color-on-primary);
+
+  --ui-border: var(--color-border);
+  --ui-border-muted: var(--color-border);
+  --ui-border-accented: var(--color-text-muted);
+  --ui-border-inverted: var(--color-text);
+
+  /* Nuxt UI derives its radii from --ui-radius (md = 1.5 ×). */
+  --ui-radius: calc(var(--radius-md) / 1.5);
+  /* Tailwind's spacing unit follows the density chosen in the Setup tab. */
+  --spacing: var(--space-1);
+}
