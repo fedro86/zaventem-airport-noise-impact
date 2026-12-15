@@ -1,58 +1,36 @@
-# Vue Starter Template
+# Zaventem aircraft noise
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+A dark, map-first dashboard of **relative** aircraft noise around Brussels Airport (EBBR / Zaventem).
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+- **Map**: Leaflet on the Esri dark gray canvas, centred on Zaventem. The Brussels-Capital Region
+  and the Flemish airport belt are drawn as faint dashed reference edges (approximate outlines).
+- **Noise layer**: a Gaussian kernel density field. Each aircraft contributes its position and a
+  short stretch of its track. The weight rises with a placeholder dB(A) level and falls with
+  altitude, so the colour goes from dark red to pale amber. It is a relative field, **not** a
+  regulatory contour, and the dB(A) values are placeholders, **not** measurements.
+- **Aircraft**: OpenSky `states/all` for a study window around Brussels. 30-second polling is
+  opt-in. If OpenSky cannot be reached the page says so and shows a bundled synthetic sample;
+  `?sample=1` forces the sample.
+- **Wind**: Open-Meteo current wind at EBBR (knots), the next three local days, and a wind-only
+  runway hint (25 toward Brussels, 07 over the eastern Flemish belt, 01/19 cross runway).
 
-- [Live demo](https://starter-vue-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/vue)
+No API keys, no backend: it is a static single page (hash routing).
 
-<a href="https://starter-vue-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-    <img alt="Vue Starter Template" src="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-  </picture>
-</a>
+## Scripts
 
-> The starter template for Nuxt is on https://github.com/nuxt-ui-templates/starter.
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- --no-modules -t ui-vue
+```sh
+npm ci
+npm run dev        # local dev server
+npm run check      # lint + typecheck + tests (CI runs this before building the preview)
+npm run build      # static build in dist/
 ```
 
-## Deploy your own
+Tests (Vitest + happy-dom) stub `fetch` and never reach the live network.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter-vue&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter-vue&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fvue%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-vue-template.nuxt.dev%2F&demo-title=Vue%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
+## Layout
 
-## Setup
-
-Make sure to install the dependencies:
-
-```bash
-pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:5173`:
-
-```bash
-pnpm dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-pnpm build
-```
-
-Locally preview production build:
-
-```bash
-pnpm preview
-```
+- `src/lib/`: pure logic (OpenSky client and parser, noise table, kernel, weather, runway hint)
+- `src/composables/`: aircraft and weather state (loading / ready / empty / error / fallback)
+- `src/components/`: map and panels
+- `src/data/`: bundled sample aircraft and approximate region outlines
+- `tests/`: unit and rendering tests

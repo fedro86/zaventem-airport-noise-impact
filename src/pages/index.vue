@@ -1,55 +1,83 @@
 <script setup lang="ts">
-const scripts = [{
-  command: 'pnpm dev',
-  description: 'Start the dev server'
-}, {
-  command: 'pnpm build',
-  description: 'Build for production'
-}, {
-  command: 'pnpm typecheck',
-  description: 'Check types with vue-tsc'
-}]
+import { defineAsyncComponent, onMounted } from 'vue'
+import { useAircraft } from '../composables/useAircraft'
+import { useWeather } from '../composables/useWeather'
+import AircraftPanel from '../components/AircraftPanel.vue'
+import WindPanel from '../components/WindPanel.vue'
+import ForecastPanel from '../components/ForecastPanel.vue'
+import NoisePanel from '../components/NoisePanel.vue'
+
+// Leaflet is loaded in its own chunk so the panels render even if the map fails.
+const NoiseMap = defineAsyncComponent(() => import('../components/NoiseMap.vue'))
+
+const flights = useAircraft()
+const { status: aircraftStatus, source, aircraft, error: aircraftError, updatedAt, busy: aircraftBusy, polling, canPoll, forceSample } = flights
+const weather = useWeather()
+const { status: weatherStatus, report, error: weatherError, busy: weatherBusy } = weather
+
+onMounted(() => {
+  void flights.load()
+  void weather.refresh()
+})
 </script>
 
 <template>
-  <UPageHero
-    title="A clean slate for your next Vue app."
-    description="Everything you need to start, nothing you'll delete. Nuxt UI, Tailwind CSS, TypeScript and ESLint, configured and ready to go."
-    orientation="horizontal"
-    :ui="{
-      root: 'w-full',
-      container: 'py-10 lg:py-12 gap-10 sm:gap-y-10 lg:gap-x-18 lg:grid-cols-[minmax(0,1fr)_520px]',
-      title: 'text-[34px]/[1.08] sm:text-[56px]/[1.05] tracking-[-0.035em] text-balance',
-      description: 'mt-3 sm:mt-5 max-w-[520px] text-[15px]/[1.55] sm:text-[17px]/[1.6]',
-      footer: 'mt-5 sm:mt-8'
-    }"
+  <div
+    class="flex min-h-dvh flex-col lg:block lg:h-dvh lg:overflow-hidden"
+    data-testid="dashboard"
   >
-    <template #footer>
-      <UButton
-        to="https://ui.nuxt.com/docs/getting-started/installation/vue"
-        target="_blank"
-        label="Get started"
-        trailing-icon="i-lucide-arrow-right"
-        size="xl"
-        class="h-11 px-4.5 rounded-lg font-semibold"
+    <div class="relative h-[55dvh] min-h-80 shrink-0 lg:absolute lg:inset-0 lg:h-auto">
+      <NoiseMap :aircraft="aircraft" />
+    </div>
+
+    <aside
+      class="relative z-[1000] flex w-full flex-col gap-3 p-3 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[400px] lg:overflow-y-auto"
+      aria-label="Dashboard panels"
+    >
+      <header class="rounded-lg border border-default bg-default/85 px-3 py-2.5 backdrop-blur-sm">
+        <h1 class="text-base font-semibold text-highlighted">
+          Zaventem aircraft noise
+        </h1>
+        <p class="text-xs text-muted">
+          Relative noise around Brussels Airport (EBBR) from aircraft positions, with wind and a runway hint.
+        </p>
+      </header>
+
+      <AircraftPanel
+        v-model:polling="polling"
+        :status="aircraftStatus"
+        :source="source"
+        :aircraft="aircraft"
+        :error="aircraftError"
+        :updated-at="updatedAt"
+        :busy="aircraftBusy"
+        :can-poll="canPoll"
+        :force-sample="forceSample"
+        @reload="flights.load()"
       />
 
-      <dl class="hidden lg:flex flex-col mt-12 max-w-[520px] border-t border-muted">
-        <div
-          v-for="script in scripts"
-          :key="script.command"
-          class="flex items-center justify-between gap-4 py-3 border-b border-muted"
-        >
-          <dt class="font-mono text-[13px] text-highlighted">
-            {{ script.command }}
-          </dt>
-          <dd class="text-sm text-muted">
-            {{ script.description }}
-          </dd>
-        </div>
-      </dl>
-    </template>
+      <WindPanel
+        :status="weatherStatus"
+        :current="report?.current ?? null"
+        :error="weatherError"
+        :warnings="report?.warnings"
+        :busy="weatherBusy"
+        @refresh="weather.refresh()"
+      />
 
-    <CodePanel class="min-w-0" />
-  </UPageHero>
+      <ForecastPanel
+        :status="weatherStatus"
+        :days="report?.days ?? []"
+        :error="weatherError"
+      />
+
+      <NoisePanel />
+
+      <p class="px-1 pb-2 text-[11px]/4 text-dimmed">
+        Runway tags are a wind-only hint (25 kept up to 5 kt tailwind unless another runway has over 2 kt more headwind; calm under 3 kt stays 25).
+        They ignore the preferential runway scheme, time of day and ATC decisions.
+        Aircraft data: OpenSky Network. Weather: Open-Meteo. Region outlines are approximate.
+      </p>
+    </aside>
+  </div>
 </template>

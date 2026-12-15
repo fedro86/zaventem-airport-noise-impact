@@ -18,7 +18,7 @@ export default ts.config(
   },
   ...nuxtUI({
     entryPoint: 'src/assets/css/main.css',
-    colors: { primary: 'green', neutral: 'zinc' },
+    colors: { primary: 'amber', neutral: 'zinc' },
     rules: {
       'no-unknown-classes': 'error',
       'no-conflicting-classes': 'error',

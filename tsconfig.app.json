@@ -26,7 +26,7 @@
       "#build/ui/*": ["./node_modules/.nuxt-ui/ui/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "auto-imports.d.ts", "components.d.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "auto-imports.d.ts", "components.d.ts"],
   "vueCompilerOptions": {
     "plugins": [
       "vue-router/volar/sfc-typed-router",
