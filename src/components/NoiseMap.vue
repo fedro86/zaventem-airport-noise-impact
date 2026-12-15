@@ -196,7 +196,8 @@ onMounted(() => {
         [sw.lat, sw.lon],
         [ne.lat, ne.lon],
       ],
-      { padding: [8, 8] },
+      // No animation: this is the first view, and an animated zoom could outlive the map.
+      { padding: [8, 8], animate: false },
     )
   }
   drawEdges()
@@ -232,6 +233,14 @@ watch(() => props.edges, drawEdges)
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  if (map) {
+    // Leaflet ends a zoom animation from a timer that map.remove() does not clear: leaving the
+    // page mid-zoom would then run it on a removed map. Its handler returns early when no zoom
+    // animation is flagged, so clear the flag first.
+    map.stop()
+    map.off()
+    ;(map as unknown as { _animatingZoom: boolean })._animatingZoom = false
+  }
   map?.remove()
   map = null
   heat = null
