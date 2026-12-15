@@ -1,0 +1,66 @@
+{
+  "name": "zaventem-airport-noise-impact",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aircraft noise around Brussels Airport (Zaventem)",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --build && vite build",
+    "preview": "vite preview",
+    "lint": "npm run lint:eslint && npm run lint:styles && npm run lint:boundaries",
+    "lint:eslint": "eslint . --max-warnings=0",
+    "lint:styles": "stylelint \"src/**/*.{css,vue}\" --max-warnings=0",
+    "lint:boundaries": "depcruise src --config .dependency-cruiser.cjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "vue-tsc --build",
+    "test": "vitest run",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "new": "node scripts/new.mjs",
+    "prepare": "simple-git-hooks || echo simple-git-hooks not installed, git hooks skipped",
+    "context7:key": "node scripts/context7-key.mjs",
+    "test:ui": "node scripts/bombadil.mjs"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^4.13.1",
+    "pinia": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@antithesishq/bombadil": "^0.8.1",
+    "@iconify-json/lucide": "^1.2.164",
+    "@tsconfig/node22": "^22.0.7",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "happy-dom": "^21.0.4",
+    "jiti": "^2.7.0",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.2",
+    "simple-git-hooks": "^2.14.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recommended": "^18.0.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npm run check"
+  }
+}

@@ -1,0 +1,133 @@
+/*
+ * FOUNDATIONS — design tokens (layer 1).
+ * Atomic visual decisions only. No logic, no imports from other layers.
+ * Any change here must be reflected in src/design-system/tabs/FoundationsTab.vue
+ * (and src/design-system/mocks/foundations.ts).
+ */
+:root {
+  /* Palette (raw): full 50–950 scales, generated in OKLCH by the board's Setup tab. */
+  /* Primary: the chosen color is 500 */
+  --color-primary-50: #e0ebfc;
+  --color-primary-100: #c2d7fa;
+  --color-primary-200: #8fb3f0;
+  --color-primary-300: #588be1;
+  --color-primary-400: #2962c7;
+  --color-primary-500: #0042aa;
+  --color-primary-600: #003996;
+  --color-primary-700: #003080;
+  --color-primary-800: #00266b;
+  --color-primary-900: #001d54;
+  --color-primary-950: #021844;
+  /* Secondary: the chosen color is 500 */
+  --color-secondary-50: #fae4e3;
+  --color-secondary-100: #f4cac8;
+  --color-secondary-200: #e49c9a;
+  --color-secondary-300: #ce6a6b;
+  --color-secondary-400: #ae3a42;
+  --color-secondary-500: #8f0e24;
+  --color-secondary-600: #80031d;
+  --color-secondary-700: #6d0117;
+  --color-secondary-800: #590412;
+  --color-secondary-900: #46040d;
+  --color-secondary-950: #39050b;
+  /* Accent: the chosen color is 500 */
+  --color-accent-50: #e3ede1;
+  --color-accent-100: #c8ddc4;
+  --color-accent-200: #98be91;
+  --color-accent-300: #669d5c;
+  --color-accent-400: #397a2d;
+  --color-accent-500: #135d00;
+  --color-accent-600: #0f5100;
+  --color-accent-700: #0b4500;
+  --color-accent-800: #073800;
+  --color-accent-900: #062b01;
+  --color-accent-950: #062302;
+  /* Neutral: tinted grays, 950 is a rich black rather than #000 */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #fafafc;
+  --color-neutral-100: #f4f4f6;
+  --color-neutral-200: #e5e5e8;
+  --color-neutral-300: #d4d4d7;
+  --color-neutral-400: #a1a1a4;
+  --color-neutral-500: #6b6b6e;
+  --color-neutral-600: #555557;
+  --color-neutral-700: #3f3f42;
+  --color-neutral-800: #29292b;
+  --color-neutral-900: #18181a;
+  --color-neutral-950: #0b0b0d;
+  /* Success: the chosen color is 500 */
+  --color-success-50: #e4f4e6;
+  --color-success-100: #cbecd0;
+  --color-success-200: #a0ddaa;
+  --color-success-300: #6fcb83;
+  --color-success-400: #40b661;
+  --color-success-500: #16a34a;
+  --color-success-600: #008a3b;
+  --color-success-700: #006f2e;
+  --color-success-800: #005521;
+  --color-success-900: #003b15;
+  --color-success-950: #002b0d;
+  /* Warning: the chosen color is 500 */
+  --color-warning-50: #fcece0;
+  --color-warning-100: #fdddc6;
+  --color-warning-200: #fcc398;
+  --color-warning-300: #f6a564;
+  --color-warning-400: #e98a35;
+  --color-warning-500: #d97706;
+  --color-warning-600: #b86300;
+  --color-warning-700: #934e00;
+  --color-warning-800: #703a00;
+  --color-warning-900: #4d2600;
+  --color-warning-950: #381a00;
+  /* Danger: the chosen color is 500 */
+  --color-danger-50: #ffe7e4;
+  --color-danger-100: #ffd3cd;
+  --color-danger-200: #ffada2;
+  --color-danger-300: #ff7c70;
+  --color-danger-400: #f24b43;
+  --color-danger-500: #dc2626;
+  --color-danger-600: #c10c16;
+  --color-danger-700: #9f000c;
+  --color-danger-800: #7d0007;
+  --color-danger-900: #5a0003;
+  --color-danger-950: #450002;
+
+  /* Spacing (4px scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px color-mix(in oklab, var(--color-neutral-950) 6%, transparent);
+  --shadow-md: 0 4px 12px color-mix(in oklab, var(--color-neutral-950) 10%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in oklab, var(--color-neutral-950) 16%, transparent);
+
+  /* Z-index */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+  --z-modal: 1100;
+
+  /* Layout sizes */
+  --size-sidebar: 220px;
+  --size-content-narrow: 420px;
+
+  /* Breakpoints (reference values; CSS vars can't be used in media queries) */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
