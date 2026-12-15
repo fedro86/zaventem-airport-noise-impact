@@ -237,6 +237,19 @@ export const referenceTokens = [
   { group: 'Breakpoints (reference only)', tokens: ['--bp-sm', '--bp-md', '--bp-lg'] },
   { group: 'Motion', tokens: ['--duration-fast', '--easing-standard'] },
   {
+    group: 'Acoustic map & noise scale (themes.css)',
+    tokens: [
+      '--color-noise-low',
+      '--color-noise-mid',
+      '--color-noise-high',
+      '--color-noise-peak',
+      '--color-boundary-brussels',
+      '--color-boundary-belt',
+      '--color-runway',
+      '--color-runway-active',
+    ],
+  },
+  {
     group: 'Nuxt UI bridge (nuxt-ui.css)',
     tokens: [
       '--ui-primary',

@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import ui from '@nuxt/ui/vue-plugin'
+import 'leaflet/dist/leaflet.css'
 
 // Foundations (layer 1): imported once, globally. Order matters: fonts → tokens → typography → themes.
 import '@/foundations/fonts.css'

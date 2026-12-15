@@ -1,78 +1,21 @@
 <script setup lang="ts">
 /**
- * VIEW (layer 5) — parent route of every app screen.
- * Wires the router and the theme composable into AppShellLayout + AppNav once, so child views
- * render only their own content inside <RouterView />.
- * For a product that is one working surface, use CanvasLayout instead (AGENTS.md > Pick the
- * frame first).
+ * VIEW (layer 5) — parent route of app screens.
+ * For this map-first one-surface product, HomeView renders CanvasLayout directly (AGENTS.md >
+ * Pick the frame first), so ShellView stays a full-height router outlet without an extra sidebar.
  * Previewed in src/design-system/tabs/ViewsTab.vue.
  */
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import AppShellLayout from '@/layouts/AppShellLayout.vue'
-import AppNav, { type NavItem } from '@/patterns/AppNav.vue'
-import { useTheme } from '@/composables/useTheme'
-
-const route = useRoute()
-const router = useRouter()
-const { theme, toggleTheme } = useTheme()
-/** The design board is dev-only: no way to it in production. */
-const isDev = import.meta.env.DEV
-
-/** Sidebar entries: `id` is the route name. */
-const sections = [
-  { id: 'home', label: 'Home', icon: 'i-lucide-house' },
-  // @scaffold:nav (keep this marker: `npm run new -- view` adds entries above it)
-]
-
-const navItems = computed<NavItem[]>(() =>
-  sections.map((section) => ({
-    ...section,
-    href: router.resolve({ name: section.id }).href,
-    active: route.name === section.id,
-  })),
-)
-
-const title = computed(() => sections.find((s) => s.id === route.name)?.label ?? '')
-
-function navigate(id: string) {
-  void router.push({ name: id })
-}
+// @scaffold:nav (keep this marker for `npm run new -- view`)
 </script>
 
 <template>
-  <AppShellLayout>
-    <template #brand><span class="shell__brand">zaventem-airport-noise-impact</span></template>
-    <template #sidebar>
-      <AppNav :items="navItems" @navigate="navigate" />
-    </template>
-
-    <template #title>{{ title }}</template>
-    <template #actions>
-      <UButton
-        v-if="isDev"
-        color="neutral"
-        variant="ghost"
-        icon="i-lucide-layout-grid"
-        aria-label="Open the design board"
-        @click="router.push('/design-system')"
-      />
-      <UButton
-        color="neutral"
-        variant="ghost"
-        :icon="theme === 'dark' ? 'i-lucide-moon' : 'i-lucide-sun'"
-        :aria-label="`Theme: ${theme}`"
-        @click="toggleTheme"
-      />
-    </template>
-
+  <div class="shell-root">
     <RouterView />
-  </AppShellLayout>
+  </div>
 </template>
 
 <style scoped>
-.shell__brand {
-  font-family: var(--font-heading);
-  font-weight: var(--weight-heading);
+.shell-root {
+  height: 100%;
 }
 </style>

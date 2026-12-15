@@ -7,12 +7,18 @@ import { mockSearchCorpus, mockNavItems } from '../mocks/patterns'
 import ThemePicker from '@/patterns/ThemePicker.vue'
 import { mockThemeChoices } from '../mocks/patterns'
 import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
+import WindPanel from '@/patterns/WindPanel.vue'
+import { mockWindPanel } from '../mocks/patterns'
+import TrafficPanel from '@/patterns/TrafficPanel.vue'
+import { mockTrafficPanel } from '../mocks/patterns'
 // @scaffold:imports
 
 const query = ref('')
 const submitted = ref('')
 const log = ref<string[]>([])
 const themeChoice = ref<ThemeChoice>('light')
+const pollingDemo = ref(false)
+const selectedDemoAircraft = ref<string | null>(mockTrafficPanel.aircraft[0]?.icao24 ?? null)
 const activeNav = ref(mockNavItems[0]?.id ?? '')
 const navItems = computed(() =>
   mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
@@ -121,6 +127,104 @@ function onAction() {
         />
       </div>
     </section>
+    <section class="ds-section">
+      <h2>WindPanel</h2>
+      <p class="ds-muted">
+        EBBR current wind, compass, wind-only runway hint and next 3 local forecast days across
+        ready, loading, error and empty states. Emits <code>refresh</code>.
+      </p>
+      <div class="ds-grid panel-grid">
+        <div class="ds-card panel-card">
+          <span class="ds-label">ready</span>
+          <WindPanel
+            status="ready"
+            :weather="mockWindPanel"
+            @refresh="log.unshift('WindPanel refresh()')"
+          />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">loading</span>
+          <WindPanel status="loading" :weather="null" />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">error</span>
+          <WindPanel
+            status="error"
+            :weather="null"
+            error-message="Open-Meteo responded with HTTP 503."
+            @refresh="log.unshift('WindPanel retry()')"
+          />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">empty</span>
+          <WindPanel
+            status="empty"
+            :weather="null"
+            @refresh="log.unshift('WindPanel empty refresh()')"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>TrafficPanel</h2>
+      <p class="ds-muted">
+        OpenSky / sample aircraft list, opt-in 30s polling, fallback alert and placeholder dB(A)
+        table across ready, fallback, loading and empty states.
+      </p>
+      <div class="ds-grid panel-grid">
+        <div class="ds-card panel-card">
+          <span class="ds-label">ready (live / interactive)</span>
+          <TrafficPanel
+            status="ready"
+            source="live"
+            :aircraft="mockTrafficPanel.aircraft"
+            :selected-icao24="selectedDemoAircraft"
+            :polling-enabled="pollingDemo"
+            :last-updated="mockTrafficPanel.lastUpdated"
+            @toggle-polling="
+              (v) => {
+                pollingDemo = v
+                log.unshift(`TrafficPanel togglePolling(${v})`)
+              }
+            "
+            @fetch-live="log.unshift('TrafficPanel fetchLive()')"
+            @use-sample="log.unshift('TrafficPanel useSample()')"
+            @select-aircraft="
+              (id) => {
+                selectedDemoAircraft = id
+                log.unshift(`TrafficPanel selectAircraft(${id})`)
+              }
+            "
+          />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">sample fallback on OpenSky error</span>
+          <TrafficPanel
+            status="ready"
+            source="sample"
+            :aircraft="mockTrafficPanel.aircraft"
+            :polling-enabled="false"
+            error-message="OpenSky rate limit reached (HTTP 429)."
+            @fetch-live="log.unshift('TrafficPanel retryLive()')"
+          />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">loading</span>
+          <TrafficPanel status="loading" source="live" :aircraft="[]" :polling-enabled="false" />
+        </div>
+        <div class="ds-card panel-card">
+          <span class="ds-label">empty</span>
+          <TrafficPanel
+            status="empty"
+            source="live"
+            :aircraft="[]"
+            :polling-enabled="false"
+            @use-sample="log.unshift('TrafficPanel useSample()')"
+          />
+        </div>
+      </div>
+    </section>
     <!-- @scaffold:sections -->
 
     <section class="ds-section">
@@ -143,6 +247,13 @@ function onAction() {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 .nav-card {
+  background: var(--color-surface);
+}
+.panel-grid {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.panel-card {
+  padding: var(--space-2);
   background: var(--color-surface);
 }
 </style>

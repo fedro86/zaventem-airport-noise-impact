@@ -14,12 +14,19 @@ import {
   mockTableRows,
 } from '../mocks/components'
 import { mockAvatars, mockDropdownItems } from '../mocks/components'
+import WindCompass from '@/components/WindCompass.vue'
+import { mockWindCompassSamples } from '../mocks/components'
+import NoiseLegend from '@/components/NoiseLegend.vue'
+import { noiseLegendVariants } from '../mocks/components'
+import NoiseMap from '@/components/NoiseMap.vue'
+import { mockMapAircraft } from '../mocks/components'
 // @scaffold:imports
 
 const clicks = ref(0)
 const text = ref('')
 const filled = ref('Hello')
 const on = ref(true)
+const selectedAircraft = ref<string | null>(mockMapAircraft[0]?.icao24 ?? null)
 </script>
 
 <template>
@@ -145,8 +152,85 @@ const on = ref(true)
       </div>
     </section>
 
+    <section class="ds-section">
+      <h2>UAlert</h2>
+      <p class="ds-muted">Inline status and fallback notices, soft variant across tones.</p>
+      <div class="ds-stack">
+        <UAlert
+          color="warning"
+          variant="soft"
+          icon="i-lucide-wifi-off"
+          title="OpenSky unreachable — showing sample"
+          description="Request timed out; bundled Brussels Airport tracks are displayed instead."
+        />
+        <UAlert
+          color="error"
+          variant="soft"
+          icon="i-lucide-cloud-off"
+          title="Weather unavailable"
+          description="Open-Meteo returned HTTP 503."
+        />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>USkeleton</h2>
+      <p class="ds-muted">Loading placeholders used in weather and traffic panels.</p>
+      <div class="ds-row">
+        <USkeleton class="h-12 w-12 rounded-full" />
+        <div class="ds-stack">
+          <USkeleton class="h-4 w-44" />
+          <USkeleton class="h-4 w-32" />
+        </div>
+      </div>
+    </section>
+
     <h2 class="ds-section">Our components</h2>
 
+    <section class="ds-section">
+      <h2>WindCompass</h2>
+      <p class="ds-muted">
+        SVG wind rose over EBBR runway axes (25/07 and 01/19); the needle points to where the wind
+        is coming from.
+      </p>
+      <div class="ds-row">
+        <div v-for="sample in mockWindCompassSamples" :key="sample.label" class="ds-card">
+          <WindCompass
+            :direction-deg="sample.directionDeg"
+            :speed-kt="sample.speedKt"
+            :active-runway-group="sample.activeRunwayGroup"
+            :size="sample.size"
+          />
+          <p class="ds-label">{{ sample.label }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>NoiseLegend</h2>
+      <p class="ds-muted">
+        Relative Gaussian kernel density ramp (pale amber to dark red) and dashed reference edges.
+      </p>
+      <div class="ds-row">
+        <NoiseLegend v-for="variant in noiseLegendVariants" :key="variant" :variant="variant" />
+        <NoiseLegend variant="floating" compact />
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>NoiseMap</h2>
+      <p class="ds-muted">
+        Leaflet Esri Dark Gray Canvas centred on EBBR with faint dashed boundaries, runway vectors
+        and Gaussian kernel density overlay. Selected: <code>{{ selectedAircraft ?? 'none' }}</code>
+      </p>
+      <NoiseMap
+        :aircraft="mockMapAircraft"
+        active-runway-group="25"
+        :selected-icao24="selectedAircraft"
+        variant="preview"
+        @select-aircraft="selectedAircraft = $event"
+      />
+    </section>
     <!-- @scaffold:sections -->
   </div>
 </template>

@@ -4,6 +4,11 @@
  * and so must every component of our own in src/components/.
  */
 import type { BadgeProps, ButtonProps, DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
+import type { WindCompassSize } from '@/components/WindCompass.vue'
+import type { NoiseLegendVariant } from '@/components/NoiseLegend.vue'
+import type { NoiseMapVariant } from '@/components/NoiseMap.vue'
+import { SAMPLE_AIRCRAFT } from '@/domain/sampleAircraft'
+import type { RunwayGroup } from '@/domain/types'
 
 /** Our brand colors first, then neutral and the status colors. */
 export const colors = [
@@ -64,3 +69,22 @@ export const mockDropdownItems: DropdownMenuItem[][] = [
   ],
   [{ label: 'Delete', icon: 'i-lucide-trash', color: 'error' }],
 ]
+
+export const mockWindCompassSamples: Array<{
+  label: string
+  directionDeg: number
+  speedKt: number
+  activeRunwayGroup: RunwayGroup
+  size: WindCompassSize
+}> = [
+  { label: 'WSW · RWY 25', directionDeg: 250, speedKt: 14, activeRunwayGroup: '25', size: 'md' },
+  { label: 'ENE · RWY 07', directionDeg: 70, speedKt: 12, activeRunwayGroup: '07', size: 'md' },
+  { label: 'N · RWY 01/19', directionDeg: 10, speedKt: 16, activeRunwayGroup: '01/19', size: 'sm' },
+  { label: 'Calm (< 1 kt)', directionDeg: 250, speedKt: 0.4, activeRunwayGroup: '25', size: 'sm' },
+]
+
+export const noiseLegendVariants: NoiseLegendVariant[] = ['floating', 'inline']
+
+export const noiseMapVariants: NoiseMapVariant[] = ['preview']
+
+export const mockMapAircraft = SAMPLE_AIRCRAFT.slice(0, 5)

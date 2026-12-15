@@ -43,6 +43,15 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* Noise density ramp (pale amber fading → warm orange → crimson → dark red peak) and map vectors. */
+  --color-noise-low: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-400);
+  --color-noise-high: var(--color-danger-500);
+  --color-noise-peak: var(--color-danger-800);
+  --color-boundary-brussels: var(--color-primary-500);
+  --color-boundary-belt: var(--color-neutral-500);
+  --color-runway: var(--color-neutral-600);
+  --color-runway-active: var(--color-warning-500);
 }
 
 [data-theme='dark'] {
@@ -80,6 +89,15 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  /* Noise density ramp (pale amber fading → warm orange → crimson → dark red peak) and map vectors. */
+  --color-noise-low: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-400);
+  --color-noise-high: var(--color-danger-500);
+  --color-noise-peak: var(--color-danger-800);
+  --color-boundary-brussels: var(--color-primary-300);
+  --color-boundary-belt: var(--color-neutral-400);
+  --color-runway: var(--color-neutral-400);
+  --color-runway-active: var(--color-warning-300);
 }
 
 body {

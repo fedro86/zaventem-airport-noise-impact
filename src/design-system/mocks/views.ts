@@ -9,7 +9,7 @@ export const shellViews = [
   {
     name: 'ShellView',
     description:
-      'Parent route of every screen: AppShellLayout + AppNav + theme toggle, wired to the router.',
+      'Full-height router outlet for the single-surface dashboard (HomeView owns CanvasLayout).',
   },
 ]
 
@@ -18,7 +18,8 @@ export const viewPreviews = [
   {
     name: 'HomeView',
     path: '/',
-    description: 'Start page: empty, waiting for the product (run /design-ui).',
+    description:
+      'Zaventem (EBBR) aircraft noise dashboard: CanvasLayout with Leaflet dark map, Gaussian kernel noise field, wind/runway panel and OpenSky/sample traffic panel.',
   },
   // @scaffold:views (keep this marker: `npm run new -- view` adds entries above it)
 ]
