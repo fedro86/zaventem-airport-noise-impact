@@ -43,6 +43,13 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* The noise map: its tiles are dark gray in both themes, so these stay the same. The noise
+     field runs from faint (pale amber, where it fades) to strong (dark red, near the airport). */
+  --color-map-bg: var(--color-neutral-950);
+  --color-noise-strong: var(--color-danger-800);
+  --color-noise-faint: var(--color-warning-200);
+  --color-map-edge: var(--color-neutral-400);
+  --color-map-aircraft: var(--color-neutral-50);
 }
 
 [data-theme='dark'] {
@@ -80,6 +87,13 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  /* The noise map: its tiles are dark gray in both themes, so these stay the same. The noise
+     field runs from faint (pale amber, where it fades) to strong (dark red, near the airport). */
+  --color-map-bg: var(--color-neutral-950);
+  --color-noise-strong: var(--color-danger-800);
+  --color-noise-faint: var(--color-warning-200);
+  --color-map-edge: var(--color-neutral-400);
+  --color-map-aircraft: var(--color-neutral-50);
 }
 
 body {

@@ -12,6 +12,7 @@ import { declarations } from '../setup/foundations-css'
 import {
   colorRoles,
   semanticFocus,
+  semanticMap,
   semanticNav,
   semanticSurfaces,
   semanticText,
@@ -136,6 +137,31 @@ const tokensOf = (r: ColorRole) => [r.fill, r.hover, r.on, r.text].filter(Boolea
       </div>
       <dl class="semantic__map">
         <template v-for="token in semanticNav" :key="token">
+          <dt>{{ token }}</dt>
+          <dd>{{ step(t, token) }}</dd>
+        </template>
+      </dl>
+    </div>
+
+    <!-- The noise map -->
+    <div class="semantic__role">
+      <strong>Noise map</strong>
+      <span class="ds-muted"
+        >Map background, the noise ramp (faint to strong), edges, aircraft.</span
+      >
+    </div>
+    <div v-for="t in THEMES" :key="t" :data-theme="t" class="semantic__cell">
+      <div class="semantic__samples">
+        <span
+          v-for="token in semanticMap"
+          :key="token"
+          class="semantic__chip"
+          :style="{ background: `var(${token})` }"
+          :title="token"
+        />
+      </div>
+      <dl class="semantic__map">
+        <template v-for="token in semanticMap" :key="token">
           <dt>{{ token }}</dt>
           <dd>{{ step(t, token) }}</dd>
         </template>

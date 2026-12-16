@@ -56,6 +56,26 @@ const interactive = extract(
   (state) => state.document.querySelector('a[href], button, input, select, textarea') !== null,
 )
 
+/**
+ * The noise dashboard, when its map is on screen: whether it states that the field is relative
+ * and the levels are placeholders, and whether the traffic panel is still loading.
+ */
+const dashboard = extract((state) => {
+  const map = state.document.querySelector(
+    '[aria-label="Map of aircraft noise around Brussels Airport"]',
+  )
+  if (!map) return null
+  const text = state.document.body?.textContent ?? ''
+  return {
+    relative: text.includes('Not a regulatory noise contour'),
+    placeholders: text.includes('not measurements'),
+    trafficLoading:
+      state.document.querySelector(
+        'section[aria-labelledby="traffic-heading"] [data-state="loading"]',
+      ) !== null,
+  }
+})
+
 // ---------------------------------------------------------------------------------------------
 // Properties
 
@@ -76,6 +96,20 @@ const navAgreesWithUrl = () => {
   return state.current.length === 1 && state.current[0] === state.path
 }
 export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seconds'))
+
+/** The noise map never shows without saying it is relative and its levels are placeholders. */
+export const noiseFieldIsLabelledRelative = always(() => {
+  const state = dashboard.current
+  return !state || (state.relative && state.placeholders)
+})
+
+/**
+ * The traffic panel always settles: live positions, the sample, or an empty window, never an
+ * endless spinner (OpenSky's 12 s timeout, then the sample).
+ */
+export const trafficPanelSettles = always(
+  eventually(() => !dashboard.current?.trafficLoading).within(20, 'seconds'),
+)
 
 /** The design board is dev-only (AGENTS.md > Keep the board in sync): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)

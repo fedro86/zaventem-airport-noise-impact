@@ -125,6 +125,14 @@ export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-borde
 export const semanticText = ['--color-text', '--color-text-muted']
 export const semanticNav = ['--color-nav-bg', '--color-nav-active-bg']
 export const semanticFocus = '--color-focus-ring'
+/** The noise map's own colors (the same in both themes: the map tiles are dark gray). */
+export const semanticMap = [
+  '--color-map-bg',
+  '--color-noise-strong',
+  '--color-noise-faint',
+  '--color-map-edge',
+  '--color-map-aircraft',
+]
 
 export interface ColorRole {
   name: string
