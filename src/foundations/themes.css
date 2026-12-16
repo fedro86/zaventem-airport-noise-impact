@@ -1,0 +1,94 @@
+/*
+ * FOUNDATIONS — themes (layer 1).
+ * Semantic tokens mapped onto raw palette tokens, per theme.
+ * Components must consume semantic tokens (--color-bg, --color-text, ...), never raw palette values.
+ * The Setup tab rewrites the --color-on-* values here (it picks the readable label color).
+ * Any change here must be reflected in src/design-system/tabs/FoundationsTab.vue.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  /* How much a brand color tints a surface (color-mix): dark surfaces need more to show. */
+  --tint-strength: 8%;
+  --color-bg: var(--color-neutral-0);
+  --color-surface: var(--color-neutral-50);
+  /* App navigation (sidebar): a step off the page in tinted neutral; the active item in a
+     light primary, so it shows on the gray. */
+  --color-nav-bg: var(--color-neutral-50);
+  --color-nav-active-bg: var(--color-primary-100);
+  --color-border: var(--color-neutral-200);
+  /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
+  --color-shade: var(--color-neutral-950);
+  --color-text: var(--color-neutral-900);
+  --color-text-muted: var(--color-neutral-500);
+  --color-primary: var(--color-primary-500);
+  --color-primary-text: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-on-primary: var(--color-neutral-0);
+  --color-secondary: var(--color-secondary-500);
+  --color-secondary-text: var(--color-secondary-500);
+  --color-secondary-hover: var(--color-secondary-600);
+  --color-on-secondary: var(--color-neutral-0);
+  --color-accent: var(--color-accent-500);
+  --color-accent-text: var(--color-accent-500);
+  --color-accent-hover: var(--color-accent-600);
+  --color-on-accent: var(--color-neutral-0);
+  --color-success: var(--color-success-500);
+  --color-success-text: var(--color-success-700);
+  --color-on-success: var(--color-neutral-950);
+  --color-warning: var(--color-warning-500);
+  --color-warning-text: var(--color-warning-700);
+  --color-on-warning: var(--color-neutral-950);
+  --color-danger: var(--color-danger-500);
+  --color-danger-text: var(--color-danger-600);
+  --color-on-danger: var(--color-neutral-0);
+  --color-focus-ring: var(--color-primary-500);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* How much a brand color tints a surface (color-mix): dark surfaces need more to show. */
+  --tint-strength: 14%;
+  --color-bg: var(--color-neutral-900);
+  --color-surface: var(--color-neutral-800);
+  --color-nav-bg: var(--color-neutral-950);
+  --color-nav-active-bg: var(--color-primary-900);
+  --color-border: var(--color-neutral-700);
+  /* Depth drawn in color (edges, cast shapes): the darkest neutral in both themes. */
+  --color-shade: var(--color-neutral-950);
+  --color-text: var(--color-neutral-50);
+  --color-text-muted: var(--color-neutral-400);
+  --color-primary: var(--color-primary-300);
+  --color-primary-text: var(--color-primary-300);
+  --color-primary-hover: var(--color-primary-200);
+  --color-on-primary: var(--color-neutral-950);
+  --color-secondary: var(--color-secondary-300);
+  --color-secondary-text: var(--color-secondary-200);
+  --color-secondary-hover: var(--color-secondary-200);
+  --color-on-secondary: var(--color-neutral-950);
+  --color-accent: var(--color-accent-300);
+  --color-accent-text: var(--color-accent-300);
+  --color-accent-hover: var(--color-accent-200);
+  --color-on-accent: var(--color-neutral-950);
+  --color-success: var(--color-success-400);
+  --color-success-text: var(--color-success-400);
+  --color-on-success: var(--color-neutral-950);
+  --color-warning: var(--color-warning-400);
+  --color-warning-text: var(--color-warning-400);
+  --color-on-warning: var(--color-neutral-950);
+  --color-danger: var(--color-danger-400);
+  --color-danger-text: var(--color-danger-300);
+  --color-on-danger: var(--color-neutral-950);
+  --color-focus-ring: var(--color-primary-200);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
