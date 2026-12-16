@@ -31,9 +31,11 @@ const nav = extract((state) => {
   const menu = state.document.querySelector('nav[aria-label="Main"]')
   if (!menu) return null
   return {
-    path: state.window.location.pathname,
+    // Hash routing: the route is after the `#` (`#/` for home).
+    path: state.window.location.hash.replace(/^#/, '') || '/',
+    // Hrefs read `#/…` or `/#/…`: keep the route after the `#`.
     current: [...menu.querySelectorAll('a[aria-current="page"]')].map(
-      (a) => a.getAttribute('href') ?? '',
+      (a) => (a.getAttribute('href') ?? '').replace(/^[^#]*#/, '') || '/',
     ),
   }
 })
@@ -74,6 +76,30 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 /** The design board is dev-only (AGENTS.md > Keep the board in sync): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
+/** The noise dashboard (HomeView), once its panels are on screen. */
+const dashboard = extract((state) => {
+  const traffic = state.document.querySelector('section[aria-labelledby="home-traffic"]')
+  if (!traffic) return null
+  return {
+    map: state.document.querySelector('[role="region"][aria-label*="noise field"]') !== null,
+    trafficState: traffic.querySelector('[data-state]')?.getAttribute('data-state') ?? null,
+    text: state.document.body?.textContent ?? '',
+  }
+})
+
+/** Whatever the panels do (loading, failing, retrying), the map stays on the dashboard. */
+export const mapStaysOnDashboard = always(() => dashboard.current?.map ?? true)
+
+/** OpenSky failures fall back to the bundled sample: the aircraft panel never shows an error. */
+export const trafficFallsBackToSample = always(() => dashboard.current?.trafficState !== 'error')
+
+/** The page always says the field is relative and the levels are placeholders. */
+export const saysWhatTheFieldIsNot = always(() => {
+  const text = dashboard.current?.text
+  if (text === undefined) return true
+  return text.includes('not a regulatory') && text.includes('not measurements')
+})
+
 // ---------------------------------------------------------------------------------------------
 // Actions
 
@@ -83,7 +109,7 @@ export const boardNeverInProduction = always(() => !boardOnScreen.current)
  * would keep reloading it instead of exploring; the default Back action brings it home.
  */
 const openBoardUrl = registerCustomAction('openBoardUrl', async (_document, window) => {
-  window.location.assign('/design-system')
+  window.location.assign('/#/design-system')
 })
 
 const tryTheBoard = actions(() => (shellOnScreen.current ? [openBoardUrl()] : []))

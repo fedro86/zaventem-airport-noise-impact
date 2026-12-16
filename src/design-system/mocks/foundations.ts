@@ -124,6 +124,8 @@ export const paletteScales = [
 export const semanticSurfaces = ['--color-bg', '--color-surface', '--color-border', '--color-shade']
 export const semanticText = ['--color-text', '--color-text-muted']
 export const semanticNav = ['--color-nav-bg', '--color-nav-active-bg']
+/** The always-dark map (NoiseMap): background, reference edges, aircraft. */
+export const semanticMap = ['--color-map-bg', '--color-map-edge', '--color-map-plane']
 export const semanticFocus = '--color-focus-ring'
 
 export interface ColorRole {

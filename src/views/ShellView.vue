@@ -1,17 +1,18 @@
 <script setup lang="ts">
 /**
  * VIEW (layer 5) — parent route of every app screen.
- * Wires the router and the theme composable into AppShellLayout + AppNav once, so child views
- * render only their own content inside <RouterView />.
- * Frame "shell" (AGENTS.md > Pick the frame first). For a product that is one working surface,
- * `npm run frame -- canvas` rewrites this file onto CanvasLayout; `npm run frame -- shell` brings
- * this one back. Both keep the brand and the `sections` entries.
+ * Frame "canvas" (AGENTS.md > Pick the frame first), for a product that is one working surface:
+ * this view owns the slim header once (brand, links to the other screens when there are any,
+ * the dev-only board button, the theme), and each child screen renders its own CanvasLayout
+ * (canvas, overlay, panel; no header) inside <RouterView />.
+ * `npm run frame -- shell` rewrites this file onto AppShellLayout (sidebar + navbar); both keep
+ * the brand and the `sections` entries.
  * `data-shell` marks the app chrome for the Bombadil spec (bombadil/spec.ts).
  * Previewed in src/design-system/tabs/ViewsTab.vue.
  */
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AppShellLayout from '@/layouts/AppShellLayout.vue'
+import CanvasLayout from '@/layouts/CanvasLayout.vue'
 import AppNav, { type NavItem } from '@/patterns/AppNav.vue'
 import { useTheme } from '@/composables/useTheme'
 
@@ -21,7 +22,7 @@ const { theme, toggleTheme } = useTheme()
 /** The design board is dev-only: no way to it in production. */
 const isDev = import.meta.env.DEV
 
-/** Sidebar entries: `id` is the route name. */
+/** Header links (shown from two screens up): `id` is the route name. */
 const sections = [
   { id: 'home', label: 'Home', icon: 'i-lucide-house' },
   // @scaffold:nav (keep this marker: `npm run new -- view` adds entries above it)
@@ -35,22 +36,25 @@ const navItems = computed<NavItem[]>(() =>
   })),
 )
 
-const title = computed(() => sections.find((s) => s.id === route.name)?.label ?? '')
-
 function navigate(id: string) {
   void router.push({ name: id })
 }
 </script>
 
 <template>
-  <AppShellLayout data-shell>
-    <template #brand><span class="shell__brand">zaventem-airport-noise-impact</span></template>
-    <template #sidebar>
-      <AppNav :items="navItems" @navigate="navigate" />
-    </template>
-
-    <template #title>{{ title }}</template>
-    <template #actions>
+  <CanvasLayout data-shell>
+    <template #header>
+      <span class="shell__brand">Zaventem noise</span>
+      <!-- Takes the free width and scrolls sideways when the links don't fit, so the buttons
+           stay on screen on a phone. -->
+      <div class="shell__nav">
+        <AppNav
+          v-if="navItems.length > 1"
+          :items="navItems"
+          orientation="horizontal"
+          @navigate="navigate"
+        />
+      </div>
       <UButton
         v-if="isDev"
         color="neutral"
@@ -69,12 +73,18 @@ function navigate(id: string) {
     </template>
 
     <RouterView />
-  </AppShellLayout>
+  </CanvasLayout>
 </template>
 
 <style scoped>
 .shell__brand {
+  flex: none;
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
+}
+.shell__nav {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
 }
 </style>

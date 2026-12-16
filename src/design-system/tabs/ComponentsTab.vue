@@ -14,12 +14,21 @@ import {
   mockTableRows,
 } from '../mocks/components'
 import { mockAvatars, mockDropdownItems } from '../mocks/components'
+import NoiseMap from '@/components/NoiseMap.vue'
+import { mockAircraft, mockMapAircraft } from '../mocks/components'
+import WindCompass from '@/components/WindCompass.vue'
+import { mockCompass } from '../mocks/components'
+import RunwayDiagram from '@/components/RunwayDiagram.vue'
+import { mockRunways } from '../mocks/components'
+import { AIRPORT, MAP_CENTER, REFERENCE_AREAS } from '@/domain/geography'
+import { noiseSources } from '@/domain/noiseField'
 // @scaffold:imports
 
 const clicks = ref(0)
 const text = ref('')
 const filled = ref('Hello')
 const on = ref(true)
+const mockSources = noiseSources(mockAircraft)
 </script>
 
 <template>
@@ -184,6 +193,73 @@ const on = ref(true)
 
     <h2 class="ds-section">Our components</h2>
 
+    <section class="ds-section">
+      <h2>NoiseMap</h2>
+      <p class="ds-muted">
+        Leaflet on the Esri dark gray canvas: the relative noise field (kernels from
+        <code>noiseSources</code>), the dashed reference edges, EBBR and the aircraft (hover for the
+        tooltip). Left: four mock aircraft. Right: no aircraft and no tiles (the quiet state, and
+        what the map looks like offline).
+      </p>
+      <div class="ds-row">
+        <div class="components-tab__map">
+          <NoiseMap
+            :center="MAP_CENTER"
+            :zoom="11"
+            :airport="AIRPORT"
+            :areas="REFERENCE_AREAS"
+            :sources="mockSources"
+            :aircraft="mockMapAircraft"
+          />
+        </div>
+        <div class="components-tab__map">
+          <NoiseMap
+            :center="MAP_CENTER"
+            :zoom="10"
+            :airport="AIRPORT"
+            :areas="REFERENCE_AREAS"
+            :sources="[]"
+            :aircraft="[]"
+            :tiles="false"
+          />
+        </div>
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>WindCompass</h2>
+      <p class="ds-muted">
+        The needle points to where the wind comes from. Sizes <code>md</code> and
+        <code>sm</code> (forecast rows); no direction draws a dot.
+      </p>
+      <div class="ds-row">
+        <WindCompass
+          v-for="c in mockCompass"
+          :key="String(c.directionDeg)"
+          :direction-deg="c.directionDeg"
+          :label="c.label"
+        />
+        <WindCompass
+          v-for="c in mockCompass"
+          :key="`sm-${c.directionDeg}`"
+          size="sm"
+          :direction-deg="c.directionDeg"
+          :label="c.label"
+        />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>RunwayDiagram</h2>
+      <p class="ds-muted">
+        EBBR's runways, true to direction, not to scale: the hinted runway in the accent with its
+        departure arrow; <code>null</code> draws them alike.
+      </p>
+      <div class="ds-row">
+        <div v-for="r in mockRunways" :key="String(r)" class="components-tab__runway">
+          <RunwayDiagram :active="r" :label="`Runway ${r ?? 'none'} hinted`" />
+          <span class="ds-label">{{ r ?? 'none' }}</span>
+        </div>
+      </div>
+    </section>
     <!-- @scaffold:sections -->
   </div>
 </template>
@@ -197,5 +273,13 @@ const on = ref(true)
 }
 .components-tab__inputs {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.components-tab__map {
+  width: 100%;
+  max-width: 28rem;
+  height: 18rem;
+}
+.components-tab__runway {
+  width: 10rem;
 }
 </style>

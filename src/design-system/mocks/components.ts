@@ -4,6 +4,9 @@
  * and so must every component of our own in src/components/.
  */
 import type { BadgeProps, ButtonProps, DropdownMenuItem, NavigationMenuItem } from '@nuxt/ui'
+import type { MapAircraft } from '@/components/NoiseMap.vue'
+import type { Aircraft } from '@/domain/aircraft'
+import type { RunwayId } from '@/domain/windRunway'
 
 /** Our brand colors first, then neutral and the status colors. */
 export const colors = [
@@ -64,3 +67,82 @@ export const mockDropdownItems: DropdownMenuItem[][] = [
   ],
   [{ label: 'Delete', icon: 'i-lucide-trash', color: 'error' }],
 ]
+
+/** A few aircraft around EBBR for the board's NoiseMap (static: no services on the board). */
+export const mockAircraft: Aircraft[] = [
+  {
+    id: 'a1',
+    callsign: 'BEL7AB',
+    lat: 50.89,
+    lon: 4.44,
+    altitudeM: 400,
+    onGround: false,
+    speedMs: 80,
+    headingDeg: 245,
+    verticalRateMs: 10,
+    category: 4,
+    typeCode: 'A320',
+    trail: [],
+  },
+  {
+    id: 'a2',
+    callsign: 'DLH4UA',
+    lat: 50.925,
+    lon: 4.56,
+    altitudeM: 350,
+    onGround: false,
+    speedMs: 72,
+    headingDeg: 245,
+    verticalRateMs: -3.5,
+    category: 4,
+    typeCode: 'A20N',
+    trail: [],
+  },
+  {
+    id: 'a3',
+    callsign: 'CLX7PL',
+    lat: 50.87,
+    lon: 4.36,
+    altitudeM: 1400,
+    onGround: false,
+    speedMs: 110,
+    headingDeg: 250,
+    verticalRateMs: 8,
+    category: 6,
+    typeCode: 'B744',
+    trail: [],
+  },
+  {
+    id: 'a4',
+    callsign: 'BEL9EF',
+    lat: 50.897,
+    lon: 4.5,
+    altitudeM: 0,
+    onGround: true,
+    speedMs: 8,
+    headingDeg: null,
+    verticalRateMs: 0,
+    category: 4,
+    typeCode: 'A320',
+    trail: [],
+  },
+]
+
+export const mockMapAircraft: MapAircraft[] = mockAircraft.map((a) => ({
+  id: a.id,
+  lat: a.lat,
+  lon: a.lon,
+  headingDeg: a.headingDeg,
+  onGround: a.onGround,
+  label: `${a.callsign} ${a.typeCode}`,
+}))
+
+/** Wind directions for WindCompass: from the west-south-west, the north, and none (calm). */
+export const mockCompass: { directionDeg: number | null; label: string }[] = [
+  { directionDeg: 245, label: 'Wind from WSW 245°' },
+  { directionDeg: 10, label: 'Wind from N 010°' },
+  { directionDeg: null, label: 'Calm or not reported' },
+]
+
+/** Each runway RunwayDiagram can hint, and none. */
+export const mockRunways: (RunwayId | null)[] = ['25', '07', '01', '19', null]

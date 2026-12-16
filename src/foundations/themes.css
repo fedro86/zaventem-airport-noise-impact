@@ -43,6 +43,11 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* The map is always dark (Esri dark gray canvas): its background, the dashed reference edges
+     and the aircraft marks keep the same steps in both themes. */
+  --color-map-bg: var(--color-neutral-900);
+  --color-map-edge: var(--color-neutral-300);
+  --color-map-plane: var(--color-neutral-50);
 }
 
 [data-theme='dark'] {
@@ -80,6 +85,9 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  --color-map-bg: var(--color-neutral-900);
+  --color-map-edge: var(--color-neutral-300);
+  --color-map-plane: var(--color-neutral-50);
 }
 
 body {

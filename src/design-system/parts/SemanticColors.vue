@@ -12,6 +12,7 @@ import { declarations } from '../setup/foundations-css'
 import {
   colorRoles,
   semanticFocus,
+  semanticMap,
   semanticNav,
   semanticSurfaces,
   semanticText,
@@ -107,7 +108,10 @@ const tokensOf = (r: ColorRole) => [r.fill, r.hover, r.on, r.text].filter(Boolea
         </div>
       </div>
       <dl class="semantic__map">
-        <template v-for="token in [...semanticSurfaces, ...semanticText]" :key="token">
+        <template
+          v-for="token in [...semanticSurfaces, ...semanticText, ...semanticMap]"
+          :key="token"
+        >
           <dt>{{ token }}</dt>
           <dd>{{ step(t, token) }}</dd>
         </template>

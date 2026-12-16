@@ -8,6 +8,16 @@ import { mockThemeChoices } from '../mocks/patterns'
 import type { ThemeChoice } from '@/patterns/ThemePicker.vue'
 import PanelState, { type PanelStateValue } from '@/patterns/PanelState.vue'
 import { mockPanelState } from '../mocks/patterns'
+import WindNow from '@/patterns/WindNow.vue'
+import { mockWinds } from '../mocks/patterns'
+import ForecastDays from '@/patterns/ForecastDays.vue'
+import { mockForecastDays } from '../mocks/patterns'
+import TrafficStatus from '@/patterns/TrafficStatus.vue'
+import { mockTraffic } from '../mocks/patterns'
+import NoiseLegend from '@/patterns/NoiseLegend.vue'
+import NoiseTable from '@/patterns/NoiseTable.vue'
+import { mockSeen } from '../mocks/patterns'
+import { CATEGORY_LEVELS, DEFAULT_DB, TYPE_LEVELS } from '@/domain/noiseLevels'
 // @scaffold:imports
 
 const query = ref('')
@@ -16,6 +26,7 @@ const log = ref<string[]>([])
 const themeChoice = ref<ThemeChoice>('light')
 const panelStates: PanelStateValue[] = ['loading', 'error', 'empty', 'ready']
 const panelState = ref<PanelStateValue>('loading')
+const polling = ref(false)
 const activeNav = ref(mockNavItems[0]?.id ?? '')
 const navItems = computed(() =>
   mockNavItems.map((item) => ({ ...item, active: item.id === activeNav.value })),
@@ -163,6 +174,84 @@ function onAction() {
         />
       </div>
     </section>
+    <section class="ds-section">
+      <h2>WindNow</h2>
+      <p class="ds-muted">
+        Current wind at EBBR with the runway hint. In the app it sits in a
+        <code>PanelState</code> (loading, error, empty: see above).
+      </p>
+      <div class="ds-row patterns-tab__top">
+        <div v-for="w in mockWinds" :key="w.name" class="ds-card patterns-tab__panel">
+          <span class="ds-label">{{ w.name }}</span>
+          <WindNow :wind="w.wind" :hint="w.hint" />
+        </div>
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>ForecastDays</h2>
+      <p class="ds-muted">
+        The next three local days as a ledger; the third row shows a day with gaps in the answer.
+      </p>
+      <div class="ds-card patterns-tab__narrow">
+        <ForecastDays :days="mockForecastDays" />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>TrafficStatus</h2>
+      <p class="ds-muted">
+        Live, the sample after an OpenSky failure, the sample forced by
+        <code>?sample=1</code> (no polling switch). Emits <code>update:polling</code>.
+      </p>
+      <div class="ds-grid">
+        <div v-for="t in mockTraffic" :key="t.name" class="ds-card">
+          <span class="ds-label">{{ t.name }}</span>
+          <TrafficStatus
+            :source="t.source"
+            :sample-reason="t.sampleReason"
+            :failure="t.failure"
+            :count="t.count"
+            :taken-at="t.takenAt"
+            :polling="polling"
+            :refreshing="t.name === 'live'"
+            @update:polling="
+              (value: boolean) => {
+                polling = value
+                log.unshift(`update:polling(${value})`)
+              }
+            "
+          />
+        </div>
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>NoiseLegend</h2>
+      <p class="ds-muted">The map's legend, full and compact, on the map background.</p>
+      <div class="ds-row patterns-tab__map-bg">
+        <NoiseLegend />
+        <NoiseLegend compact />
+      </div>
+    </section>
+    <section class="ds-section">
+      <h2>NoiseTable</h2>
+      <p class="ds-muted">Placeholder levels; rows marked when their aircraft are on the map.</p>
+      <div class="ds-grid">
+        <div class="ds-card">
+          <NoiseTable
+            :categories="CATEGORY_LEVELS"
+            :types="TYPE_LEVELS"
+            :seen="mockSeen"
+            :default-db="DEFAULT_DB"
+          />
+        </div>
+        <div class="ds-card">
+          <NoiseTable
+            :categories="CATEGORY_LEVELS.slice(0, 3)"
+            :types="[]"
+            :default-db="DEFAULT_DB"
+          />
+        </div>
+      </div>
+    </section>
     <!-- @scaffold:sections -->
 
     <section class="ds-section">
@@ -174,6 +263,19 @@ function onAction() {
 </template>
 
 <style scoped>
+.patterns-tab__narrow {
+  max-width: 28rem;
+}
+.patterns-tab__top {
+  align-items: flex-start;
+}
+.patterns-tab__panel {
+  width: 24rem;
+}
+.patterns-tab__map-bg {
+  padding: var(--space-4);
+  background: var(--color-map-bg);
+}
 .results {
   margin: var(--space-3) 0 0;
   padding-left: var(--space-6);

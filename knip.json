@@ -2,6 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["bombadil/spec.ts", "scripts/*.mjs", "scripts/frames/*/ShellView.vue"],
   "ignore": ["scripts/**/*.d.mts"],
-  "ignoreExportsUsedInFile": true,
-  "ignoreDependencies": ["@fast-check/vitest"]
+  "ignoreExportsUsedInFile": true
 }

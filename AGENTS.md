@@ -4,7 +4,7 @@
 > would read that instead, and a guard test refuses one. Personal notes go in `~/.claude/CLAUDE.md`.
 
 A Vue 3 + Vite + TypeScript + Nuxt UI v4 app built in five layers, with a dev-only board at
-`/design-system` that renders every layer from the real code. Tools check the rules below and
+`/#/design-system` that renders every layer from the real code. Tools check the rules below and
 their messages name the rule and the fix: read them, don't work around them. This file holds the
 direction and the judgment calls the tools can't make.
 
@@ -85,7 +85,7 @@ goes on the Components tab too (a guard test says so).
 Never a card tinted with a color and edged with a thicker, darker stroke of it on one side; never
 the three-up card row or a grid of equal feature cards. Take repeated forms from the product's
 own world: its objects, marks and vocabulary. Colors, fonts, radius and density are the user's,
-chosen in the board's Setup tab (`/design-system?tab=setup`) and saved into `src/foundations/`.
+chosen in the board's Setup tab (`/#/design-system?tab=setup`) and saved into `src/foundations/`.
 For a new screen or block follow `.claude/skills/design-ui/SKILL.md`; for whole-system changes,
 `.claude/skills/modify-design/SKILL.md` (Claude Code: `/design-ui`, `/modify-design`).
 
@@ -103,10 +103,13 @@ dependency-cruiser, ESLint, Stylelint, TypeScript, knip, Prettier, the guard tes
 
 Node: the version in `.nvmrc`.
 
+Routing is hash-based (`createWebHashHistory`): previews are static files with no rewrite rules,
+so a path like `/design-system` would answer 404. Links and URLs put the route after the `#`.
+
 ## Commands
 
 ```sh
-npm run dev                      # dev server; board at /design-system
+npm run dev                      # dev server; board at /#/design-system
 npm run new -- <kind> <Name>     # component | pattern | layout | view | domain | service
 npm run frame -- canvas|shell    # one working surface, or screens with a sidebar
 npm run check                    # format, lint (+ boundaries, unused code), types, tests

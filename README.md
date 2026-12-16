@@ -1,4 +1,29 @@
-# almost-a-cms
+# Zaventem aircraft noise
+
+A dark, map-first dashboard of aircraft noise around Brussels Airport (EBBR / Zaventem), as a
+static single page (hash routing, no backend, no API keys).
+
+- **Map**: Leaflet on the Esri dark gray canvas, centred on Zaventem, with the Brussels-Capital
+  Region and the Flemish airport belt as faint dashed reference edges (approximate outlines).
+- **Noise layer**: a Gaussian kernel density field. Every aircraft adds a kernel at its position
+  and along a short stretch of its track. The weight rises with a placeholder dB(A) level
+  (`10^(dB/10)`) and falls with altitude (`1 / (1 + (h/600 m)²)`), and the kernel widens with
+  altitude. The colours run from dark red to pale amber. It is a **relative field, not a
+  regulatory contour**, and the levels are **placeholders, not measurements**. The page says both.
+  Rules: `src/domain/noiseField.ts`, `src/domain/noiseLevels.ts`.
+- **Aircraft**: OpenSky `states/all` over a study window around Brussels, polled every 30 s only
+  when switched on. On any failure (network, CORS, 429, timeout, bad JSON) the page says so and
+  shows a bundled sample. `?sample=1` forces the sample (`/?sample=1` or `/#/?sample=1`).
+- **Wind**: Open-Meteo (knots): the current wind at EBBR with a compass, the next three local
+  days, today excluded, and a wind-only runway hint (`src/domain/windRunway.ts`). Runway 25 is
+  kept with at most 5 kt of tailwind and no other runway more than 2 kt better in headwind.
+  Under 3 kt it stays on 25.
+
+`npm run dev` opens it at <http://localhost:5173/>; the design board is at `/#/design-system`.
+
+---
+
+## Template: almost-a-cms
 
 A design system maintained by agents.
 

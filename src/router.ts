@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 /**
  * Builds the route table.
@@ -36,9 +36,13 @@ export function buildRoutes(isDev: boolean): RouteRecordRaw[] {
   return routes
 }
 
+/**
+ * Hash history: the preview host serves dist/ as static files with no rewrite rules, so a deep
+ * link like /design-system would answer 404. Routes live after the `#` instead.
+ */
 export function createAppRouter() {
   return createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
+    history: createWebHashHistory(import.meta.env.BASE_URL),
     routes: buildRoutes(import.meta.env.DEV),
   })
 }
