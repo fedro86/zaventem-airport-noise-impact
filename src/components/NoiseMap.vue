@@ -158,7 +158,13 @@ watch(() => props.references, drawEdges)
 
 onBeforeUnmount(() => {
   resize?.disconnect()
-  map.value?.remove()
+  const current = map.value
+  if (!current) return
+  // Leaflet 1.9 ends a zoom animation on a timer that outlives remove(), then reads the removed
+  // panes and throws: mark the animation over first, so that timer returns early.
+  current.stop()
+  ;(current as unknown as { _animatingZoom: boolean })._animatingZoom = false
+  current.remove()
 })
 </script>
 
