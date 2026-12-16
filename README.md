@@ -1,58 +1,24 @@
-# Vue Starter Template
+# Zaventem aircraft noise
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+A dark, map-first dashboard for aircraft noise around Brussels Airport (EBBR). A static
+Vue + Nuxt UI + Leaflet single-page app: no backend and no API keys.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+- **Noise layer**: a relative Gaussian kernel density field built from aircraft positions and a
+  short stretch of each track. Kernel weight = `10^((dB − 80)/10) × (300 m / max(alt, 300 m))²`,
+  with placeholder dB(A) levels per ADS-B category and ICAO type (`src/lib/noise.ts`).
+  It is not a regulatory contour and the levels are not measurements.
+- **Aircraft**: OpenSky Network `states/all` for a window around Brussels. Polling every 30 s
+  is opt-in. If OpenSky cannot be reached, a bundled sample is shown; `?sample=1` forces it.
+- **Wind**: Open-Meteo current wind and the next three local days (knots), with a wind-only
+  runway hint (25 / 07 / 01 / 19).
 
-- [Live demo](https://starter-vue-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/vue)
+## Scripts
 
-<a href="https://starter-vue-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-    <img alt="Vue Starter Template" src="https://ui.nuxt.com/assets/templates/vue/starter-light.png">
-  </picture>
-</a>
-
-> The starter template for Nuxt is on https://github.com/nuxt-ui-templates/starter.
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- --no-modules -t ui-vue
+```sh
+npm ci
+npm run dev        # local dev server
+npm run check      # lint + typecheck + unit tests (vitest, fetch is always mocked)
+npm run build      # static output in dist/
 ```
 
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter-vue&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter-vue&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fvue%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-vue-template.nuxt.dev%2F&demo-title=Vue%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
-
-## Setup
-
-Make sure to install the dependencies:
-
-```bash
-pnpm install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:5173`:
-
-```bash
-pnpm dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-pnpm build
-```
-
-Locally preview production build:
-
-```bash
-pnpm preview
-```
+Routing uses the URL hash, so `dist/` can be served from any static host without rewrites.

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueRouter from 'vue-router/vite'
@@ -11,6 +12,7 @@ export default defineConfig({
     }),
     vue(),
     ui({
+      colorMode: false,
       ui: {
         colors: {
           primary: 'green',
@@ -18,5 +20,10 @@ export default defineConfig({
         }
       }
     })
-  ]
+  ],
+  test: {
+    environment: 'happy-dom',
+    setupFiles: ['src/__tests__/setup.ts'],
+    include: ['src/**/*.test.ts']
+  }
 })

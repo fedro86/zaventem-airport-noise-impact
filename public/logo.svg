@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <style>
-    .st0 { fill: #42B883; }
-    .st1 { fill: #35495E; }
-  </style>
-  <path class="st0" d="M78.8,10L64,35.4L49.2,10H0l64,110l64-110C128,10,78.8,10,78.8,10z" />
-  <path class="st1" d="M78.8,10L64,35.4L49.2,10H25.6L64,76l38.4-66H78.8z" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#09090b"/><circle cx="32" cy="34" r="22" fill="#fde68a" opacity=".25"/><circle cx="32" cy="34" r="14" fill="#f97316" opacity=".5"/><circle cx="32" cy="34" r="7" fill="#b91c1c"/><path d="M32 8l4 14h-8z" fill="#fafafa"/></svg>
