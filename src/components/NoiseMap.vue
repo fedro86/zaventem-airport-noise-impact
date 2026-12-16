@@ -236,14 +236,18 @@ watch(
   },
 )
 
+/** Longer than Leaflet's zoom animation (250 ms), whose end timer `remove()` does not cancel. */
+const REMOVE_DELAY_MS = 400
+
 onBeforeUnmount(() => {
   disposed = true
   const m = map.value
   map.value = undefined
   if (!m) return
   m.stop()
-  m.off()
-  m.remove()
+  // Leaving during a zoom animation: Leaflet's end-of-zoom timer still runs and reads the map's
+  // panes, so a map removed at once throws. Remove it once that timer has run.
+  setTimeout(() => m.remove(), REMOVE_DELAY_MS)
 })
 </script>
 
