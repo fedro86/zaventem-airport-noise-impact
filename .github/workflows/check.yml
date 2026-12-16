@@ -1,0 +1,58 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Board is not in the production bundle
+        run: |
+          if grep -rqE "Design System Board|/design-system" dist/; then
+            echo "::error::The /design-system board (or a link to it) leaked into dist/. Board code stays under src/design-system/; views link to it through BOARD_PATH (src/boardPath.ts). See AGENTS.md > Keep the board in sync."
+            exit 1
+          fi
+
+  # Property-based UI test of the production build with Bombadil (bombadil/spec.ts). Blocking.
+  # A violation uploads the trace: `npx bombadil browser inspect trace.bin` to replay it.
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Serve the build
+        run: |
+          mkdir -p bombadil-output # Bombadil writes the trace there, but does not create folders
+          npx vite preview --port 4173 --strictPort &
+          for _ in $(seq 1 60); do curl -sf http://localhost:4173 > /dev/null && exit 0; sleep 0.5; done
+          echo "::error::vite preview did not start" && exit 1
+      - uses: antithesishq/bombadil-action@v3
+        with:
+          version: 0.8.1
+          origin: http://localhost:4173
+          specification: bombadil/spec.ts
+          time-limit: 3m
+          exit-on-violation: true
+          output-path: bombadil-output/trace.bin
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bombadil-trace
+          path: bombadil-output/
