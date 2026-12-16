@@ -82,6 +82,36 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 /** The design board is dev-only (AGENTS.md > Keep the board in sync): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
+/**
+ * The noise dashboard (`/`): whatever the network does, the map stays on screen and each block
+ * of the panel shows exactly one state of PanelState (loading, error, empty or ready).
+ */
+const dashboard = extract((state) => {
+  const map = state.document.querySelector(
+    '[aria-label="Map of aircraft noise around Brussels Airport"]',
+  )
+  if (!map) return null
+  const STATES = ['loading', 'error', 'empty', 'ready']
+  const blocks = [...state.document.querySelectorAll('section[aria-labelledby]')]
+    .map((section) => [...section.querySelectorAll('.panel-state')])
+    .filter((panels) => panels.length > 0)
+    .map(
+      (panels) =>
+        panels.length === 1 && STATES.includes(panels[0]!.getAttribute('data-state') ?? ''),
+    )
+  return { mapHasSize: map.getBoundingClientRect().height > 0, blocks }
+})
+
+export const mapStaysOnScreen = always(() => {
+  const state = dashboard.current
+  return state === null || state.mapHasSize
+})
+
+export const eachBlockShowsOneState = always(() => {
+  const state = dashboard.current
+  return state === null || state.blocks.every(Boolean)
+})
+
 // ---------------------------------------------------------------------------------------------
 // Actions
 

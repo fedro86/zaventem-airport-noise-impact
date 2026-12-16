@@ -43,6 +43,14 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* Map: the relative noise ramp (strong near the source, faint as it fades), the dashed
+     reference edges, the aircraft marks and the airport mark. */
+  --color-noise-strong: var(--color-danger-800);
+  --color-noise-mid: var(--color-warning-600);
+  --color-noise-faint: var(--color-warning-200);
+  --color-map-edge: var(--color-neutral-600);
+  --color-aircraft: var(--color-neutral-900);
+  --color-airport: var(--color-primary-500);
 }
 
 [data-theme='dark'] {
@@ -80,6 +88,12 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  --color-noise-strong: var(--color-danger-700);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-faint: var(--color-warning-200);
+  --color-map-edge: var(--color-neutral-300);
+  --color-aircraft: var(--color-neutral-50);
+  --color-airport: var(--color-primary-200);
 }
 
 body {
