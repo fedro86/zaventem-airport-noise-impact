@@ -43,6 +43,16 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* The product's own colors. The noise field runs from pale amber (faint) to dark red
+     (strong); the map draws reference outlines and aircraft; the runway tag is a mandatory
+     runway sign: white numerals on red. */
+  --color-noise-faint: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-strong: var(--color-danger-800);
+  --color-map-outline: var(--color-neutral-600);
+  --color-aircraft: var(--color-neutral-900);
+  --color-runway-sign: var(--color-danger-600);
+  --color-on-runway-sign: var(--color-neutral-0);
 }
 
 [data-theme='dark'] {
@@ -80,6 +90,13 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  --color-noise-faint: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-strong: var(--color-danger-700);
+  --color-map-outline: var(--color-neutral-300);
+  --color-aircraft: var(--color-neutral-50);
+  --color-runway-sign: var(--color-danger-600);
+  --color-on-runway-sign: var(--color-neutral-0);
 }
 
 body {

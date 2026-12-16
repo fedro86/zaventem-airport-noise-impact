@@ -81,6 +81,47 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
 // ---------------------------------------------------------------------------------------------
+// The noise dashboard (HomeView)
+
+/** The dashboard's map, legend and Aircraft panel state, when it is on screen. */
+const dashboard = extract((state) => {
+  const map = state.document.querySelector(
+    '[aria-label="Map of aircraft noise around Brussels Airport"]',
+  )
+  if (!map) return null
+  const legend = state.document.querySelector('[aria-label="Noise legend"]')
+  const aircraft = state.document.getElementById('traffic-title')?.closest('section')
+  return {
+    leaflet: map.classList.contains('leaflet-container'),
+    legend: legend?.textContent ?? '',
+    aircraftState: aircraft?.querySelector('[data-state]')?.getAttribute('data-state') ?? null,
+  }
+})
+
+/** Whatever fails (OpenSky, Open-Meteo, tiles), the map stays a working Leaflet map. */
+export const mapKeepsWorking = always(() => {
+  const d = dashboard.current
+  return !d || d.leaflet
+})
+
+/** The colour is always explained as relative, never as a contour or a measurement. */
+export const legendSaysRelative = always(() => {
+  const d = dashboard.current
+  return !d || d.legend.includes('Not a regulatory')
+})
+
+/**
+ * The Aircraft panel never stays loading: live positions or, if OpenSky cannot be reached
+ * (its timeout is 10 s), the bundled sample.
+ */
+export const aircraftPanelSettles = always(
+  eventually(() => {
+    const d = dashboard.current
+    return !d || d.aircraftState !== 'loading'
+  }).within(20, 'seconds'),
+)
+
+// ---------------------------------------------------------------------------------------------
 // Actions
 
 /**
