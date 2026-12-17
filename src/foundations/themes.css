@@ -43,6 +43,16 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* Product: the noise field's ramp (pale amber where it fades, dark red at its core), the
+     map's reference edges and aircraft, and the painted runway designator. The map is the
+     Esri dark gray canvas in both themes, so these hold in both. */
+  --color-noise-faint: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-strong: var(--color-danger-700);
+  --color-map-edge: var(--color-neutral-300);
+  --color-map-aircraft: var(--color-neutral-50);
+  --color-runway-asphalt: var(--color-neutral-800);
+  --color-runway-paint: var(--color-neutral-50);
 }
 
 [data-theme='dark'] {
@@ -80,6 +90,16 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  /* Product: the noise field's ramp (pale amber where it fades, dark red at its core), the
+     map's reference edges and aircraft, and the painted runway designator. The map is the
+     Esri dark gray canvas in both themes, so these hold in both. */
+  --color-noise-faint: var(--color-warning-200);
+  --color-noise-mid: var(--color-warning-500);
+  --color-noise-strong: var(--color-danger-700);
+  --color-map-edge: var(--color-neutral-300);
+  --color-map-aircraft: var(--color-neutral-50);
+  --color-runway-asphalt: var(--color-neutral-800);
+  --color-runway-paint: var(--color-neutral-50);
 }
 
 body {

@@ -8,11 +8,11 @@ export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'almost-a-cms:theme'
 
+/** The product is a dark, map-first dashboard: dark unless the user chose light. */
 function initialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light'
+  if (typeof window === 'undefined') return 'dark'
   const saved = window.localStorage.getItem(STORAGE_KEY)
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return saved === 'light' ? 'light' : 'dark'
 }
 
 // Module-level state: one theme shared by the whole app.

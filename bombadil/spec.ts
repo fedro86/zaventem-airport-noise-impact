@@ -83,6 +83,30 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 /** The design board is dev-only (AGENTS.md > Keep the board in sync): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
+/** The dashboard's Leaflet map is on screen. */
+const mapOnScreen = extract((state) => state.document.querySelector('.leaflet-container') !== null)
+
+/** Panels still on their first load (PanelState's own attribute). */
+const panelsLoading = extract(
+  (state) => state.document.querySelectorAll('[data-panel-state="loading"]').length,
+)
+
+/**
+ * The map keeps working whatever the panels do: wherever the shell is shown (the dashboard is
+ * its only screen), the map is there within 3 s (the lazy chunk and Leaflet's first layout).
+ */
+export const mapStaysOnScreen = always(
+  eventually(() => !shellOnScreen.current || mapOnScreen.current).within(3, 'seconds'),
+)
+
+/**
+ * No panel loads forever: every request has a timeout (OpenSky 12 s, Open-Meteo 10 s), after
+ * which the panel shows its error, empty or ready state (or the sample traffic).
+ */
+export const panelsSettle = always(
+  eventually(() => panelsLoading.current === 0).within(30, 'seconds'),
+)
+
 // ---------------------------------------------------------------------------------------------
 // Actions
 

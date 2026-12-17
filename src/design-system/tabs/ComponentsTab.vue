@@ -115,6 +115,44 @@ const on = ref(true)
     </section>
 
     <section class="ds-section">
+      <h2>UCard + UCollapsible</h2>
+      <p class="ds-muted">
+        A floating panel card over the map that folds to its title, as the dashboard uses it: open
+        by default (<code>default-open</code>) or folded.
+      </p>
+      <div class="ds-row">
+        <UCard v-for="open in [true, false]" :key="String(open)" class="components-tab__fold-card">
+          <UCollapsible :default-open="open">
+            <UButton
+              :label="open ? 'Open card' : 'Folded card'"
+              color="neutral"
+              variant="link"
+              block
+              trailing-icon="i-lucide-chevron-down"
+              class="components-tab__fold"
+            />
+            <template #content>
+              <p class="ds-muted">The card's content, shown while it is open.</p>
+            </template>
+          </UCollapsible>
+        </UCard>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>UPopover</h2>
+      <p class="ds-muted">
+        Opens the map legend from a button on a phone, where the legend itself would hide the map.
+      </p>
+      <UPopover :content="{ side: 'top', align: 'start' }">
+        <UButton icon="i-lucide-info" label="Legend" color="neutral" variant="outline" size="sm" />
+        <template #content>
+          <p class="components-tab__popover">The popover's content.</p>
+        </template>
+      </UPopover>
+    </section>
+
+    <section class="ds-section">
       <h2>UProgress</h2>
       <p class="ds-muted">
         Without a value it runs on its own: PanelState lays it, <code>size="2xs"</code>
@@ -213,5 +251,17 @@ const on = ref(true)
 }
 .components-tab__inputs {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.components-tab__fold-card {
+  width: var(--size-panel);
+}
+.components-tab__fold {
+  justify-content: space-between;
+  padding: 0;
+  font-weight: var(--weight-medium);
+}
+.components-tab__popover {
+  margin: 0;
+  padding: var(--space-3);
 }
 </style>
