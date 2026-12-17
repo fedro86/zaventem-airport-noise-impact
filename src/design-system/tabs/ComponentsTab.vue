@@ -21,6 +21,7 @@ const clicks = ref(0)
 const text = ref('')
 const filled = ref('Hello')
 const on = ref(true)
+const openSection = ref(false)
 </script>
 
 <template>
@@ -200,11 +201,53 @@ const on = ref(true)
 
     <!-- Sections from src/design-system/cases/components/ (npm run new -- component <Name>). -->
     <CaseSections layer="components" />
+    <section class="ds-section">
+      <h2>UCard</h2>
+      <p class="ds-muted">
+        The noise dashboard's floating cards: a header with a title and an action, then the body.
+      </p>
+      <UCard class="components-tab__card">
+        <template #header><strong>Wind at EBBR</strong></template>
+        <span class="ds-muted">Card body</span>
+      </UCard>
+    </section>
+
+    <section class="ds-section">
+      <h2>UCollapsible</h2>
+      <p class="ds-muted">A long block opened on demand (the levels table), with a ghost toggle.</p>
+      <UCollapsible v-model:open="openSection" class="components-tab__card">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          block
+          :trailing-icon="openSection ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          label="Placeholder noise levels"
+        />
+        <template #content><p class="ds-muted">The table opens here.</p></template>
+      </UCollapsible>
+    </section>
+
+    <section class="ds-section">
+      <h2>UPopover</h2>
+      <p class="ds-muted">
+        On a phone, the map legend opens from a button instead of covering the map.
+      </p>
+      <UPopover :content="{ side: 'top', align: 'start' }">
+        <UButton icon="i-lucide-info" label="Legend" color="neutral" variant="outline" size="sm" />
+        <template #content><p class="ds-muted components-tab__pop">Legend content</p></template>
+      </UPopover>
+    </section>
     <!-- @scaffold:sections -->
   </div>
 </template>
 
 <style scoped>
+.components-tab__card {
+  max-width: var(--size-panel);
+}
+.components-tab__pop {
+  padding: var(--space-3);
+}
 .components-tab__label {
   min-width: 6rem;
 }

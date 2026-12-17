@@ -83,6 +83,38 @@ export const navMatchesUrl = always(eventually(navAgreesWithUrl).within(2, 'seco
 /** The design board is dev-only (AGENTS.md > Keep the board in sync): never in this build. */
 export const boardNeverInProduction = always(() => !boardOnScreen.current)
 
+/**
+ * The noise dashboard: whether its cards are on screen, whether the Leaflet map is, each card's
+ * state, and the runway numbers its signs show.
+ */
+const dashboard = extract((state) => ({
+  cards: state.document.body?.textContent?.includes('Wind at EBBR') ?? false,
+  map: state.document.querySelector('.leaflet-container') !== null,
+  panels: [...state.document.querySelectorAll('[data-panel-state]')].map((panel) =>
+    panel.getAttribute('data-panel-state'),
+  ),
+  runways: [...state.document.querySelectorAll('.runway-tag__sign')].map(
+    (sign) => sign.textContent?.trim() ?? '',
+  ),
+}))
+
+/** Whatever the panels do (errors, empty answers, refreshes), the map stays on the page. */
+export const mapStaysWithTheCards = always(
+  eventually(() => !dashboard.current.cards || dashboard.current.map).within(3, 'seconds'),
+)
+
+/** Each card is in one of PanelState's four states. */
+export const panelsInKnownStates = always(() =>
+  dashboard.current.panels.every((state) =>
+    ['loading', 'error', 'empty', 'ready'].includes(state ?? ''),
+  ),
+)
+
+/** The runway hint only ever names one of EBBR's runway directions. */
+export const runwaysAreReal = always(() =>
+  dashboard.current.runways.every((runway) => ['25', '07', '01', '19'].includes(runway)),
+)
+
 // ---------------------------------------------------------------------------------------------
 // Actions
 

@@ -43,6 +43,15 @@
   --color-danger-text: var(--color-danger-600);
   --color-on-danger: var(--color-neutral-0);
   --color-focus-ring: var(--color-primary-500);
+  /* Product: the noise field's ramp, from the loud core (strong) to where it fades (faint). */
+  --color-noise-strong: var(--color-secondary-600);
+  --color-noise-faint: var(--color-warning-300);
+  /* Product: the dashed reference edges on the map (regions), and the aircraft marks. */
+  --color-reference-edge: var(--color-neutral-600);
+  --color-aircraft: var(--color-neutral-900);
+  /* Product: a runway sign (airfield location sign: amber on black, in both themes). */
+  --color-sign-bg: var(--color-neutral-950);
+  --color-sign-text: var(--color-warning-300);
 }
 
 [data-theme='dark'] {
@@ -80,6 +89,12 @@
   --color-danger-text: var(--color-danger-300);
   --color-on-danger: var(--color-neutral-950);
   --color-focus-ring: var(--color-primary-200);
+  --color-noise-strong: var(--color-secondary-500);
+  --color-noise-faint: var(--color-warning-200);
+  --color-reference-edge: var(--color-neutral-300);
+  --color-aircraft: var(--color-neutral-50);
+  --color-sign-bg: var(--color-neutral-950);
+  --color-sign-text: var(--color-warning-300);
 }
 
 body {

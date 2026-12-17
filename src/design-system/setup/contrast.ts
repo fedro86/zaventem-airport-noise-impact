@@ -37,6 +37,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: '--color-warning', bg: '--color-bg', min: 3, why: 'status color (UI)' },
   { fg: '--color-danger', bg: '--color-bg', min: 3, why: 'status color (UI)' },
   { fg: '--color-focus-ring', bg: '--color-bg', min: 3, why: 'focus ring' },
+  { fg: '--color-sign-text', bg: '--color-sign-bg', min: 4.5, why: 'runway sign' },
 ]
 
 export interface ContrastResult extends ContrastPair {
